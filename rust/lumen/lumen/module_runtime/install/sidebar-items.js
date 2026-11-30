@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["copy_dir_all","extract_manifest_from_archive","resolve_archive_entry","resolve_module_dest"],"struct":["Installer"]};
+window.SIDEBAR_ITEMS = {"constant":["MODULE_DATA_FILES"],"fn":["copy_dir_all","extract_manifest_from_archive","read_pack_manifest","resolve_archive_entry","resolve_module_dest","restore_module_data","stash_module_data"],"struct":["Installer"]};

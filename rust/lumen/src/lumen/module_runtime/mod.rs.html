@@ -166,7 +166,7 @@
 <a href=#166 id=166 data-nosnippet>166</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;InstalledModule&gt;, String&gt; {
 <a href=#167 id=167 data-nosnippet>167</a>    <span class="kw">let </span>runtime = app.state::&lt;ModuleRuntime&gt;();
 <a href=#168 id=168 data-nosnippet>168</a>    <span class="kw">let </span>reg = runtime.registry.lock().map_err(|e| e.to_string())<span class="question-mark">?</span>;
-<a href=#169 id=169 data-nosnippet>169</a>    <span class="kw">let </span>entries = reg.list_enabled().map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#169 id=169 data-nosnippet>169</a>    <span class="kw">let </span>entries = reg.list_all().map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#170 id=170 data-nosnippet>170</a>
 <a href=#171 id=171 data-nosnippet>171</a>    <span class="kw">let </span><span class="kw-2">mut </span>result = Vec::new();
 <a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">for </span>entry <span class="kw">in </span>entries {
