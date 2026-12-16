@@ -27,10 +27,7 @@ host.panels.add({
 Open the registered surface from a command, menu item, dialog action, queue trigger, or any other module event.
 
 ```ts
-host.surface.openWindow(
-  'my-module.control-window',
-  { mode: 'live' },
- );
+host.surface.openWindow('my-module.control-window', { mode: 'live' });
 ```
 
 You can also pass `SurfaceWindowOptions` when opening the window.
@@ -108,7 +105,7 @@ Use these events for synchronization and cleanup. Do not use them as the primary
 ## `host.surface`
 
 - `state()` — `'idle'` or `'live'`, whether this module's surface window is open.
-- `openWindow(panelId, props?, options?)` — opens or reuses the module's surface window with the given panel.
+- `openWindow(panelId, props?, options?)` — opens or reuses the module's surface window with the given panel. Returns `Promise<void>` that resolves once the window is ensured and focused.
 - `clear()` — closes the module's surface window.
 - `isWindowOpen()` — boolean, same as `state() === 'live'`.
 - `onStateChange(handler)` — subscribe to open/close transitions scoped to this module.
