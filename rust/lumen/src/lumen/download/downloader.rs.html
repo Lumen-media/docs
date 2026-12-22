@@ -40,7 +40,7 @@
 <a href=#40 id=40 data-nosnippet>40</a></span><span class="kw">const </span>CREATE_NO_WINDOW: u32 = <span class="number">0x0800_0000</span>;
 <a href=#41 id=41 data-nosnippet>41</a>
 <a href=#42 id=42 data-nosnippet>42</a><span class="doccomment">/// Configures a `Command` so no console window flashes on Windows.
-<a href=#43 id=43 data-nosnippet>43</a></span><span class="kw">fn </span>hidden_tokio(<span class="kw-2">mut </span>cmd: Command) -&gt; Command {
+<a href=#43 id=43 data-nosnippet>43</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>hidden_tokio(<span class="kw-2">mut </span>cmd: Command) -&gt; Command {
 <a href=#44 id=44 data-nosnippet>44</a>    <span class="attr">#[cfg(target_os = <span class="string">"windows"</span>)]
 <a href=#45 id=45 data-nosnippet>45</a>    </span>{
 <a href=#46 id=46 data-nosnippet>46</a>        <span class="kw">use </span>std::os::windows::process::CommandExt;
