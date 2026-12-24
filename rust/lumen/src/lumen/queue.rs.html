@@ -987,72 +987,68 @@
 <a href=#987 id=987 data-nosnippet>987</a>    <span class="kw">let </span>total = entries.len();
 <a href=#988 id=988 data-nosnippet>988</a>    <span class="kw">let </span><span class="kw-2">mut </span>added_count = <span class="number">0</span>;
 <a href=#989 id=989 data-nosnippet>989</a>
-<a href=#990 id=990 data-nosnippet>990</a>    <span class="comment">// Build files list first, then insert in batch with single lock
-<a href=#991 id=991 data-nosnippet>991</a>    </span><span class="kw">let </span>now = remote::now_ms();
-<a href=#992 id=992 data-nosnippet>992</a>    <span class="kw">let </span><span class="kw-2">mut </span>files: Vec&lt;QueueFileInput&gt; = Vec::with_capacity(total);
-<a href=#993 id=993 data-nosnippet>993</a>
-<a href=#994 id=994 data-nosnippet>994</a>    <span class="kw">for </span>entry <span class="kw">in </span>entries {
-<a href=#995 id=995 data-nosnippet>995</a>        <span class="kw">let </span>video_id = entry[<span class="string">"id"</span>].as_str().unwrap_or(<span class="string">""</span>);
-<a href=#996 id=996 data-nosnippet>996</a>        <span class="kw">let </span>title = entry[<span class="string">"title"</span>].as_str().unwrap_or(<span class="string">"Unknown Title"</span>);
-<a href=#997 id=997 data-nosnippet>997</a>        <span class="kw">let </span>url = entry[<span class="string">"url"</span>].as_str().unwrap_or(<span class="string">""</span>);
-<a href=#998 id=998 data-nosnippet>998</a>        <span class="kw">let </span>duration = entry[<span class="string">"duration"</span>].as_f64();
-<a href=#999 id=999 data-nosnippet>999</a>        
-<a href=#1000 id=1000 data-nosnippet>1000</a>        <span class="kw">let </span>remote_thumbnail_url = entry[<span class="string">"thumbnails"</span>]
-<a href=#1001 id=1001 data-nosnippet>1001</a>            .as_array()
-<a href=#1002 id=1002 data-nosnippet>1002</a>            .and_then(|thumbs| {
-<a href=#1003 id=1003 data-nosnippet>1003</a>                thumbs.iter()
-<a href=#1004 id=1004 data-nosnippet>1004</a>                    .filter_map(|t| {
-<a href=#1005 id=1005 data-nosnippet>1005</a>                        <span class="kw">let </span>w = t[<span class="string">"width"</span>].as_u64().unwrap_or(<span class="number">0</span>);
-<a href=#1006 id=1006 data-nosnippet>1006</a>                        <span class="kw">let </span>u = t[<span class="string">"url"</span>].as_str()<span class="question-mark">?</span>;
-<a href=#1007 id=1007 data-nosnippet>1007</a>                        <span class="prelude-val">Some</span>((w, u))
-<a href=#1008 id=1008 data-nosnippet>1008</a>                    })
-<a href=#1009 id=1009 data-nosnippet>1009</a>                    .max_by_key(|(w, <span class="kw">_</span>)| <span class="kw-2">*</span>w)
-<a href=#1010 id=1010 data-nosnippet>1010</a>                    .map(|(<span class="kw">_</span>, u)| u.to_string())
-<a href=#1011 id=1011 data-nosnippet>1011</a>            });
-<a href=#1012 id=1012 data-nosnippet>1012</a>
-<a href=#1013 id=1013 data-nosnippet>1013</a>        <span class="kw">let </span>canonical_url = <span class="kw">if </span>!video_id.is_empty() {
-<a href=#1014 id=1014 data-nosnippet>1014</a>            <span class="macro">format!</span>(<span class="string">"https://www.youtube.com/watch?v={}"</span>, video_id)
-<a href=#1015 id=1015 data-nosnippet>1015</a>        } <span class="kw">else if </span>!url.is_empty() {
-<a href=#1016 id=1016 data-nosnippet>1016</a>            url.to_string()
-<a href=#1017 id=1017 data-nosnippet>1017</a>        } <span class="kw">else </span>{
-<a href=#1018 id=1018 data-nosnippet>1018</a>            <span class="kw">continue</span>;
-<a href=#1019 id=1019 data-nosnippet>1019</a>        };
-<a href=#1020 id=1020 data-nosnippet>1020</a>
-<a href=#1021 id=1021 data-nosnippet>1021</a>        files.push(QueueFileInput {
-<a href=#1022 id=1022 data-nosnippet>1022</a>            name: title.to_string(),
-<a href=#1023 id=1023 data-nosnippet>1023</a>            path: canonical_url.clone(),
-<a href=#1024 id=1024 data-nosnippet>1024</a>            size: <span class="number">0</span>,
-<a href=#1025 id=1025 data-nosnippet>1025</a>            modified_at: now,
-<a href=#1026 id=1026 data-nosnippet>1026</a>            extension: <span class="string">"url"</span>.into(),
-<a href=#1027 id=1027 data-nosnippet>1027</a>            duration,
-<a href=#1028 id=1028 data-nosnippet>1028</a>            title: <span class="prelude-val">Some</span>(title.to_string()),
-<a href=#1029 id=1029 data-nosnippet>1029</a>            artist: <span class="prelude-val">None</span>,
-<a href=#1030 id=1030 data-nosnippet>1030</a>            original_url: <span class="prelude-val">Some</span>(canonical_url.clone()),
-<a href=#1031 id=1031 data-nosnippet>1031</a>            thumbnail_path: <span class="prelude-val">None</span>,
-<a href=#1032 id=1032 data-nosnippet>1032</a>            remote_thumbnail_url,
-<a href=#1033 id=1033 data-nosnippet>1033</a>            download_status: <span class="prelude-val">Some</span>(<span class="string">"not_downloaded"</span>.into()),
-<a href=#1034 id=1034 data-nosnippet>1034</a>        });
-<a href=#1035 id=1035 data-nosnippet>1035</a>    }
-<a href=#1036 id=1036 data-nosnippet>1036</a>
-<a href=#1037 id=1037 data-nosnippet>1037</a>    <span class="comment">// Single lock for all insertions with position adjustment
-<a href=#1038 id=1038 data-nosnippet>1038</a>    </span>{
-<a href=#1039 id=1039 data-nosnippet>1039</a>        <span class="kw">let </span><span class="kw-2">mut </span>conn = store.conn.lock().<span class="kw">await</span>;
+<a href=#990 id=990 data-nosnippet>990</a>    <span class="kw">let </span>now = remote::now_ms();
+<a href=#991 id=991 data-nosnippet>991</a>    <span class="kw">let </span><span class="kw-2">mut </span>files: Vec&lt;QueueFileInput&gt; = Vec::with_capacity(total);
+<a href=#992 id=992 data-nosnippet>992</a>
+<a href=#993 id=993 data-nosnippet>993</a>    <span class="kw">for </span>entry <span class="kw">in </span>entries {
+<a href=#994 id=994 data-nosnippet>994</a>        <span class="kw">let </span>video_id = entry[<span class="string">"id"</span>].as_str().unwrap_or(<span class="string">""</span>);
+<a href=#995 id=995 data-nosnippet>995</a>        <span class="kw">let </span>title = entry[<span class="string">"title"</span>].as_str().unwrap_or(<span class="string">"Unknown Title"</span>);
+<a href=#996 id=996 data-nosnippet>996</a>        <span class="kw">let </span>url = entry[<span class="string">"url"</span>].as_str().unwrap_or(<span class="string">""</span>);
+<a href=#997 id=997 data-nosnippet>997</a>        <span class="kw">let </span>duration = entry[<span class="string">"duration"</span>].as_f64();
+<a href=#998 id=998 data-nosnippet>998</a>        
+<a href=#999 id=999 data-nosnippet>999</a>        <span class="kw">let </span>remote_thumbnail_url = entry[<span class="string">"thumbnails"</span>]
+<a href=#1000 id=1000 data-nosnippet>1000</a>            .as_array()
+<a href=#1001 id=1001 data-nosnippet>1001</a>            .and_then(|thumbs| {
+<a href=#1002 id=1002 data-nosnippet>1002</a>                thumbs.iter()
+<a href=#1003 id=1003 data-nosnippet>1003</a>                    .filter_map(|t| {
+<a href=#1004 id=1004 data-nosnippet>1004</a>                        <span class="kw">let </span>w = t[<span class="string">"width"</span>].as_u64().unwrap_or(<span class="number">0</span>);
+<a href=#1005 id=1005 data-nosnippet>1005</a>                        <span class="kw">let </span>u = t[<span class="string">"url"</span>].as_str()<span class="question-mark">?</span>;
+<a href=#1006 id=1006 data-nosnippet>1006</a>                        <span class="prelude-val">Some</span>((w, u))
+<a href=#1007 id=1007 data-nosnippet>1007</a>                    })
+<a href=#1008 id=1008 data-nosnippet>1008</a>                    .max_by_key(|(w, <span class="kw">_</span>)| <span class="kw-2">*</span>w)
+<a href=#1009 id=1009 data-nosnippet>1009</a>                    .map(|(<span class="kw">_</span>, u)| u.to_string())
+<a href=#1010 id=1010 data-nosnippet>1010</a>            });
+<a href=#1011 id=1011 data-nosnippet>1011</a>
+<a href=#1012 id=1012 data-nosnippet>1012</a>        <span class="kw">let </span>canonical_url = <span class="kw">if </span>!video_id.is_empty() {
+<a href=#1013 id=1013 data-nosnippet>1013</a>            <span class="macro">format!</span>(<span class="string">"https://www.youtube.com/watch?v={}"</span>, video_id)
+<a href=#1014 id=1014 data-nosnippet>1014</a>        } <span class="kw">else if </span>!url.is_empty() {
+<a href=#1015 id=1015 data-nosnippet>1015</a>            url.to_string()
+<a href=#1016 id=1016 data-nosnippet>1016</a>        } <span class="kw">else </span>{
+<a href=#1017 id=1017 data-nosnippet>1017</a>            <span class="kw">continue</span>;
+<a href=#1018 id=1018 data-nosnippet>1018</a>        };
+<a href=#1019 id=1019 data-nosnippet>1019</a>
+<a href=#1020 id=1020 data-nosnippet>1020</a>        files.push(QueueFileInput {
+<a href=#1021 id=1021 data-nosnippet>1021</a>            name: title.to_string(),
+<a href=#1022 id=1022 data-nosnippet>1022</a>            path: canonical_url.clone(),
+<a href=#1023 id=1023 data-nosnippet>1023</a>            size: <span class="number">0</span>,
+<a href=#1024 id=1024 data-nosnippet>1024</a>            modified_at: now,
+<a href=#1025 id=1025 data-nosnippet>1025</a>            extension: <span class="string">"url"</span>.into(),
+<a href=#1026 id=1026 data-nosnippet>1026</a>            duration,
+<a href=#1027 id=1027 data-nosnippet>1027</a>            title: <span class="prelude-val">Some</span>(title.to_string()),
+<a href=#1028 id=1028 data-nosnippet>1028</a>            artist: <span class="prelude-val">None</span>,
+<a href=#1029 id=1029 data-nosnippet>1029</a>            original_url: <span class="prelude-val">Some</span>(canonical_url.clone()),
+<a href=#1030 id=1030 data-nosnippet>1030</a>            thumbnail_path: <span class="prelude-val">None</span>,
+<a href=#1031 id=1031 data-nosnippet>1031</a>            remote_thumbnail_url,
+<a href=#1032 id=1032 data-nosnippet>1032</a>            download_status: <span class="prelude-val">Some</span>(<span class="string">"not_downloaded"</span>.into()),
+<a href=#1033 id=1033 data-nosnippet>1033</a>        });
+<a href=#1034 id=1034 data-nosnippet>1034</a>    }
+<a href=#1035 id=1035 data-nosnippet>1035</a>
+<a href=#1036 id=1036 data-nosnippet>1036</a>    {
+<a href=#1037 id=1037 data-nosnippet>1037</a>        <span class="kw">let </span><span class="kw-2">mut </span>conn = store.conn.lock().<span class="kw">await</span>;
+<a href=#1038 id=1038 data-nosnippet>1038</a>        
+<a href=#1039 id=1039 data-nosnippet>1039</a>        <span class="kw">let </span>start_position = load_rows(<span class="kw-2">&amp;</span>conn)<span class="question-mark">?</span>.len() <span class="kw">as </span>i64 + <span class="number">1</span>;
 <a href=#1040 id=1040 data-nosnippet>1040</a>        
-<a href=#1041 id=1041 data-nosnippet>1041</a>        <span class="comment">// Get current queue length to position new items at end
-<a href=#1042 id=1042 data-nosnippet>1042</a>        </span><span class="kw">let </span>start_position = load_rows(<span class="kw-2">&amp;</span>conn)<span class="question-mark">?</span>.len() <span class="kw">as </span>i64 + <span class="number">1</span>;
-<a href=#1043 id=1043 data-nosnippet>1043</a>        
-<a href=#1044 id=1044 data-nosnippet>1044</a>        <span class="kw">for </span>(index, file) <span class="kw">in </span>files.into_iter().enumerate() {
-<a href=#1045 id=1045 data-nosnippet>1045</a>            <span class="kw">if </span>insert_at_position(<span class="kw-2">&amp;</span>conn, <span class="kw-2">&amp;</span>file, start_position + index <span class="kw">as </span>i64).is_ok() {
-<a href=#1046 id=1046 data-nosnippet>1046</a>                added_count += <span class="number">1</span>;
-<a href=#1047 id=1047 data-nosnippet>1047</a>            }
-<a href=#1048 id=1048 data-nosnippet>1048</a>        }
-<a href=#1049 id=1049 data-nosnippet>1049</a>    }
-<a href=#1050 id=1050 data-nosnippet>1050</a>
-<a href=#1051 id=1051 data-nosnippet>1051</a>    <span class="comment">// Emit event for frontend to refresh (redundancy with store's loadFromDb)
-<a href=#1052 id=1052 data-nosnippet>1052</a>    </span><span class="kw">let _ </span>= app.emit(<span class="string">"queue-changed"</span>, <span class="macro">serde_json::json!</span>({
-<a href=#1053 id=1053 data-nosnippet>1053</a>        <span class="string">"addedCount"</span>: added_count,
-<a href=#1054 id=1054 data-nosnippet>1054</a>        <span class="string">"type"</span>: <span class="string">"playlist"
-<a href=#1055 id=1055 data-nosnippet>1055</a>    </span>}));
-<a href=#1056 id=1056 data-nosnippet>1056</a>
-<a href=#1057 id=1057 data-nosnippet>1057</a>    <span class="prelude-val">Ok</span>(added_count)
-<a href=#1058 id=1058 data-nosnippet>1058</a>}</code></pre></div></section></main></body></html>
+<a href=#1041 id=1041 data-nosnippet>1041</a>        <span class="kw">for </span>(index, file) <span class="kw">in </span>files.into_iter().enumerate() {
+<a href=#1042 id=1042 data-nosnippet>1042</a>            <span class="kw">if </span>insert_at_position(<span class="kw-2">&amp;</span>conn, <span class="kw-2">&amp;</span>file, start_position + index <span class="kw">as </span>i64).is_ok() {
+<a href=#1043 id=1043 data-nosnippet>1043</a>                added_count += <span class="number">1</span>;
+<a href=#1044 id=1044 data-nosnippet>1044</a>            }
+<a href=#1045 id=1045 data-nosnippet>1045</a>        }
+<a href=#1046 id=1046 data-nosnippet>1046</a>    }
+<a href=#1047 id=1047 data-nosnippet>1047</a>
+<a href=#1048 id=1048 data-nosnippet>1048</a>    <span class="kw">let _ </span>= app.emit(<span class="string">"queue-changed"</span>, <span class="macro">serde_json::json!</span>({
+<a href=#1049 id=1049 data-nosnippet>1049</a>        <span class="string">"addedCount"</span>: added_count,
+<a href=#1050 id=1050 data-nosnippet>1050</a>        <span class="string">"type"</span>: <span class="string">"playlist"
+<a href=#1051 id=1051 data-nosnippet>1051</a>    </span>}));
+<a href=#1052 id=1052 data-nosnippet>1052</a>
+<a href=#1053 id=1053 data-nosnippet>1053</a>    <span class="prelude-val">Ok</span>(added_count)
+<a href=#1054 id=1054 data-nosnippet>1054</a>}</code></pre></div></section></main></body></html>
