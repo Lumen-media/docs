@@ -557,7 +557,7 @@
 <a href=#557 id=557 data-nosnippet>557</a><span class="doccomment">/// Serializes a payload into a WebSocket text message.
 <a href=#558 id=558 data-nosnippet>558</a></span><span class="kw">fn </span>json_message&lt;T: Serialize&gt;(payload: <span class="kw-2">&amp;</span>T) -&gt; <span class="prelude-ty">Result</span>&lt;Message, String&gt; {
 <a href=#559 id=559 data-nosnippet>559</a>    serde_json::to_string(payload)
-<a href=#560 id=560 data-nosnippet>560</a>        .map(Message::Text)
+<a href=#560 id=560 data-nosnippet>560</a>        .map(|s| Message::Text(s.into()))
 <a href=#561 id=561 data-nosnippet>561</a>        .map_err(|e| e.to_string())
 <a href=#562 id=562 data-nosnippet>562</a>}
 <a href=#563 id=563 data-nosnippet>563</a>
@@ -1150,7 +1150,7 @@
 <a href=#1150 id=1150 data-nosnippet>1150</a>                    <span class="kw">continue</span>;
 <a href=#1151 id=1151 data-nosnippet>1151</a>                }
 <a href=#1152 id=1152 data-nosnippet>1152</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(tx) = <span class="kw-2">&amp;</span>session.sender {
-<a href=#1153 id=1153 data-nosnippet>1153</a>                    <span class="kw">let _ </span>= tx.send(Message::Text(serde_json::to_string(<span class="kw-2">&amp;</span>payload).unwrap_or_default()));
+<a href=#1153 id=1153 data-nosnippet>1153</a>                    <span class="kw">let _ </span>= tx.send(Message::Text(serde_json::to_string(<span class="kw-2">&amp;</span>payload).unwrap_or_default().into()));
 <a href=#1154 id=1154 data-nosnippet>1154</a>                }
 <a href=#1155 id=1155 data-nosnippet>1155</a>            }
 <a href=#1156 id=1156 data-nosnippet>1156</a>

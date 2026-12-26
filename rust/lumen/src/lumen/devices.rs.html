@@ -1312,7 +1312,7 @@
 <a href=#1312 id=1312 data-nosnippet>1312</a><span class="doccomment">/// Serializes a payload into a WebSocket text message.
 <a href=#1313 id=1313 data-nosnippet>1313</a></span><span class="kw">fn </span>json_message&lt;T: Serialize&gt;(payload: <span class="kw-2">&amp;</span>T) -&gt; <span class="prelude-ty">Result</span>&lt;Message, String&gt; {
 <a href=#1314 id=1314 data-nosnippet>1314</a>    serde_json::to_string(payload)
-<a href=#1315 id=1315 data-nosnippet>1315</a>        .map(Message::Text)
+<a href=#1315 id=1315 data-nosnippet>1315</a>        .map(|s| Message::Text(s.into()))
 <a href=#1316 id=1316 data-nosnippet>1316</a>        .map_err(|e| e.to_string())
 <a href=#1317 id=1317 data-nosnippet>1317</a>}
 <a href=#1318 id=1318 data-nosnippet>1318</a>

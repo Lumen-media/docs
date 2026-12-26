@@ -170,7 +170,7 @@
 <a href=#170 id=170 data-nosnippet>170</a>                    }
 <a href=#171 id=171 data-nosnippet>171</a>                });
 <a href=#172 id=172 data-nosnippet>172</a>
-<a href=#173 id=173 data-nosnippet>173</a>                <span class="kw">let _ </span>= sender_clone.send(Message::Text(payload.to_string()));
+<a href=#173 id=173 data-nosnippet>173</a>                <span class="kw">let _ </span>= sender_clone.send(Message::Text(payload.to_string().into()));
 <a href=#174 id=174 data-nosnippet>174</a>            })
 <a href=#175 id=175 data-nosnippet>175</a>        }));
 <a href=#176 id=176 data-nosnippet>176</a>    }
@@ -296,7 +296,7 @@
 <a href=#296 id=296 data-nosnippet>296</a>        <span class="string">"stream_type"</span>: stream_type.label(),
 <a href=#297 id=297 data-nosnippet>297</a>        <span class="string">"sdp"</span>: offer.sdp,
 <a href=#298 id=298 data-nosnippet>298</a>    });
-<a href=#299 id=299 data-nosnippet>299</a>    <span class="kw">let _ </span>= sender.send(Message::Text(payload.to_string()));
+<a href=#299 id=299 data-nosnippet>299</a>    <span class="kw">let _ </span>= sender.send(Message::Text(payload.to_string().into()));
 <a href=#300 id=300 data-nosnippet>300</a>
 <a href=#301 id=301 data-nosnippet>301</a>    <span class="prelude-val">Ok</span>(())
 <a href=#302 id=302 data-nosnippet>302</a>}
@@ -448,7 +448,7 @@
 <a href=#448 id=448 data-nosnippet>448</a>                    }
 <a href=#449 id=449 data-nosnippet>449</a>                });
 <a href=#450 id=450 data-nosnippet>450</a>
-<a href=#451 id=451 data-nosnippet>451</a>                <span class="kw">let _ </span>= sender_clone.send(Message::Text(payload.to_string()));
+<a href=#451 id=451 data-nosnippet>451</a>                <span class="kw">let _ </span>= sender_clone.send(Message::Text(payload.to_string().into()));
 <a href=#452 id=452 data-nosnippet>452</a>            })
 <a href=#453 id=453 data-nosnippet>453</a>        }));
 <a href=#454 id=454 data-nosnippet>454</a>    }
@@ -646,7 +646,7 @@
 <a href=#646 id=646 data-nosnippet>646</a>        <span class="string">"event"</span>: <span class="string">"mobile_answer"</span>,
 <a href=#647 id=647 data-nosnippet>647</a>        <span class="string">"sdp"</span>: answer.sdp,
 <a href=#648 id=648 data-nosnippet>648</a>    });
-<a href=#649 id=649 data-nosnippet>649</a>    <span class="kw">let _ </span>= sender.send(Message::Text(payload.to_string()));
+<a href=#649 id=649 data-nosnippet>649</a>    <span class="kw">let _ </span>= sender.send(Message::Text(payload.to_string().into()));
 <a href=#650 id=650 data-nosnippet>650</a>
 <a href=#651 id=651 data-nosnippet>651</a>    <span class="prelude-val">Ok</span>(())
 <a href=#652 id=652 data-nosnippet>652</a>}

@@ -871,7 +871,7 @@
 <a href=#871 id=871 data-nosnippet>871</a>            <span class="string">"reply_to"</span>: message.reply_to,
 <a href=#872 id=872 data-nosnippet>872</a>        }
 <a href=#873 id=873 data-nosnippet>873</a>    }))
-<a href=#874 id=874 data-nosnippet>874</a>    .map(Message::Text)
+<a href=#874 id=874 data-nosnippet>874</a>    .map(|s| Message::Text(s.into()))
 <a href=#875 id=875 data-nosnippet>875</a>    .map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#876 id=876 data-nosnippet>876</a>
 <a href=#877 id=877 data-nosnippet>877</a>    <span class="kw">let </span>sessions = state.sessions.lock().map_err(|e| e.to_string())<span class="question-mark">?</span>;
@@ -902,7 +902,7 @@
 <a href=#902 id=902 data-nosnippet>902</a>        <span class="string">"event"</span>: <span class="string">"chat_config_changed"</span>,
 <a href=#903 id=903 data-nosnippet>903</a>        <span class="string">"enabled"</span>: config.enabled,
 <a href=#904 id=904 data-nosnippet>904</a>    }))
-<a href=#905 id=905 data-nosnippet>905</a>    .map(Message::Text)
+<a href=#905 id=905 data-nosnippet>905</a>    .map(|s| Message::Text(s.into()))
 <a href=#906 id=906 data-nosnippet>906</a>    .map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#907 id=907 data-nosnippet>907</a>
 <a href=#908 id=908 data-nosnippet>908</a>    <span class="kw">let </span>sessions = state.sessions.lock().map_err(|e| e.to_string())<span class="question-mark">?</span>;
@@ -942,7 +942,7 @@
 <a href=#942 id=942 data-nosnippet>942</a>        <span class="string">"sender_id"</span>: sender_id,
 <a href=#943 id=943 data-nosnippet>943</a>        <span class="string">"reaction"</span>: reaction,
 <a href=#944 id=944 data-nosnippet>944</a>    }))
-<a href=#945 id=945 data-nosnippet>945</a>    .map(Message::Text)
+<a href=#945 id=945 data-nosnippet>945</a>    .map(|s| Message::Text(s.into()))
 <a href=#946 id=946 data-nosnippet>946</a>    .map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#947 id=947 data-nosnippet>947</a>
 <a href=#948 id=948 data-nosnippet>948</a>    <span class="kw">let </span>sessions = state.sessions.lock().map_err(|e| e.to_string())<span class="question-mark">?</span>;
@@ -977,7 +977,7 @@
 <a href=#977 id=977 data-nosnippet>977</a>        <span class="string">"sender_name"</span>: sender_name,
 <a href=#978 id=978 data-nosnippet>978</a>        <span class="string">"is_typing"</span>: is_typing,
 <a href=#979 id=979 data-nosnippet>979</a>    }))
-<a href=#980 id=980 data-nosnippet>980</a>    .map(Message::Text)
+<a href=#980 id=980 data-nosnippet>980</a>    .map(|s| Message::Text(s.into()))
 <a href=#981 id=981 data-nosnippet>981</a>    .map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#982 id=982 data-nosnippet>982</a>
 <a href=#983 id=983 data-nosnippet>983</a>    <span class="kw">let </span>sessions = state.sessions.lock().map_err(|e| e.to_string())<span class="question-mark">?</span>;
@@ -1005,7 +1005,7 @@
 <a href=#1005 id=1005 data-nosnippet>1005</a>        <span class="string">"event"</span>: <span class="string">"chat_deleted"</span>,
 <a href=#1006 id=1006 data-nosnippet>1006</a>        <span class="string">"message_id"</span>: message_id,
 <a href=#1007 id=1007 data-nosnippet>1007</a>    }))
-<a href=#1008 id=1008 data-nosnippet>1008</a>    .map(Message::Text)
+<a href=#1008 id=1008 data-nosnippet>1008</a>    .map(|s| Message::Text(s.into()))
 <a href=#1009 id=1009 data-nosnippet>1009</a>    .map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#1010 id=1010 data-nosnippet>1010</a>
 <a href=#1011 id=1011 data-nosnippet>1011</a>    <span class="kw">let </span>sessions = state.sessions.lock().map_err(|e| e.to_string())<span class="question-mark">?</span>;
@@ -1036,7 +1036,7 @@
 <a href=#1036 id=1036 data-nosnippet>1036</a>        <span class="string">"event"</span>: <span class="string">"chat_history"</span>,
 <a href=#1037 id=1037 data-nosnippet>1037</a>        <span class="string">"messages"</span>: messages,
 <a href=#1038 id=1038 data-nosnippet>1038</a>    }))
-<a href=#1039 id=1039 data-nosnippet>1039</a>    .map(Message::Text)
+<a href=#1039 id=1039 data-nosnippet>1039</a>    .map(|s| Message::Text(s.into()))
 <a href=#1040 id=1040 data-nosnippet>1040</a>    .map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#1041 id=1041 data-nosnippet>1041</a>
 <a href=#1042 id=1042 data-nosnippet>1042</a>    <span class="kw">let _ </span>= sender.send(payload);
@@ -1057,7 +1057,7 @@
 <a href=#1057 id=1057 data-nosnippet>1057</a>        <span class="string">"event"</span>: <span class="string">"chat_error"</span>,
 <a href=#1058 id=1058 data-nosnippet>1058</a>        <span class="string">"reason"</span>: reason,
 <a href=#1059 id=1059 data-nosnippet>1059</a>    }))
-<a href=#1060 id=1060 data-nosnippet>1060</a>    .map(Message::Text)
+<a href=#1060 id=1060 data-nosnippet>1060</a>    .map(|s| Message::Text(s.into()))
 <a href=#1061 id=1061 data-nosnippet>1061</a>    .map_err(|e| e.to_string())<span class="question-mark">?</span>;
 <a href=#1062 id=1062 data-nosnippet>1062</a>
 <a href=#1063 id=1063 data-nosnippet>1063</a>    <span class="kw">let _ </span>= sender.send(payload);
