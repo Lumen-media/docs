@@ -411,489 +411,487 @@
 <a href=#411 id=411 data-nosnippet>411</a>
 <a href=#412 id=412 data-nosnippet>412</a><span class="attr">#[tauri::command]
 <a href=#413 id=413 data-nosnippet>413</a></span><span class="kw">fn </span>get_system_info() -&gt; SystemHardwareInfo {
-<a href=#414 id=414 data-nosnippet>414</a>    <span class="kw">use </span>sysinfo::System;
-<a href=#415 id=415 data-nosnippet>415</a>
-<a href=#416 id=416 data-nosnippet>416</a>    <span class="kw">let </span><span class="kw-2">mut </span>sys = System::new();
-<a href=#417 id=417 data-nosnippet>417</a>    sys.refresh_memory();
+<a href=#414 id=414 data-nosnippet>414</a>    <span class="kw">let </span><span class="kw-2">mut </span>sys = sysinfo::System::new().expect(<span class="string">"Failed to initialize system info"</span>);
+<a href=#415 id=415 data-nosnippet>415</a>    sys.refresh_memory();
+<a href=#416 id=416 data-nosnippet>416</a>
+<a href=#417 id=417 data-nosnippet>417</a>    <span class="kw">let </span>total_memory_gb = sys.total_memory() <span class="kw">as </span>f64 / <span class="number">1024.0 </span>/ <span class="number">1024.0 </span>/ <span class="number">1024.0</span>;
 <a href=#418 id=418 data-nosnippet>418</a>
-<a href=#419 id=419 data-nosnippet>419</a>    <span class="kw">let </span>total_memory_gb = sys.total_memory() <span class="kw">as </span>f64 / <span class="number">1024.0 </span>/ <span class="number">1024.0 </span>/ <span class="number">1024.0</span>;
-<a href=#420 id=420 data-nosnippet>420</a>
-<a href=#421 id=421 data-nosnippet>421</a>    SystemHardwareInfo {
-<a href=#422 id=422 data-nosnippet>422</a>        total_memory_gb: (total_memory_gb * <span class="number">10.0</span>).round() / <span class="number">10.0</span>,
-<a href=#423 id=423 data-nosnippet>423</a>        gpu_name: get_gpu_name(),
-<a href=#424 id=424 data-nosnippet>424</a>    }
-<a href=#425 id=425 data-nosnippet>425</a>}
-<a href=#426 id=426 data-nosnippet>426</a>
-<a href=#427 id=427 data-nosnippet>427</a><span class="doccomment">/// Best-effort GPU model lookup through the native system tools of each
-<a href=#428 id=428 data-nosnippet>428</a>/// platform, returning `"Unknown"` when none of them yields a name.
-<a href=#429 id=429 data-nosnippet>429</a></span><span class="kw">fn </span>get_gpu_name() -&gt; String {
-<a href=#430 id=430 data-nosnippet>430</a>    <span class="attr">#[cfg(target_os = <span class="string">"windows"</span>)]
-<a href=#431 id=431 data-nosnippet>431</a>    </span>{
-<a href=#432 id=432 data-nosnippet>432</a>        <span class="kw">use </span>std::os::windows::process::CommandExt;
+<a href=#419 id=419 data-nosnippet>419</a>    SystemHardwareInfo {
+<a href=#420 id=420 data-nosnippet>420</a>        total_memory_gb: (total_memory_gb * <span class="number">10.0</span>).round() / <span class="number">10.0</span>,
+<a href=#421 id=421 data-nosnippet>421</a>        gpu_name: get_gpu_name(),
+<a href=#422 id=422 data-nosnippet>422</a>    }
+<a href=#423 id=423 data-nosnippet>423</a>}
+<a href=#424 id=424 data-nosnippet>424</a>
+<a href=#425 id=425 data-nosnippet>425</a><span class="doccomment">/// Best-effort GPU model lookup through the native system tools of each
+<a href=#426 id=426 data-nosnippet>426</a>/// platform, returning `"Unknown"` when none of them yields a name.
+<a href=#427 id=427 data-nosnippet>427</a></span><span class="kw">fn </span>get_gpu_name() -&gt; String {
+<a href=#428 id=428 data-nosnippet>428</a>    <span class="attr">#[cfg(target_os = <span class="string">"windows"</span>)]
+<a href=#429 id=429 data-nosnippet>429</a>    </span>{
+<a href=#430 id=430 data-nosnippet>430</a>        <span class="kw">use </span>std::os::windows::process::CommandExt;
+<a href=#431 id=431 data-nosnippet>431</a>
+<a href=#432 id=432 data-nosnippet>432</a>        <span class="kw">const </span>CREATE_NO_WINDOW: u32 = <span class="number">0x0800_0000</span>;
 <a href=#433 id=433 data-nosnippet>433</a>
-<a href=#434 id=434 data-nosnippet>434</a>        <span class="kw">const </span>CREATE_NO_WINDOW: u32 = <span class="number">0x0800_0000</span>;
-<a href=#435 id=435 data-nosnippet>435</a>
-<a href=#436 id=436 data-nosnippet>436</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(out) = std::process::Command::new(<span class="string">"powershell"</span>)
-<a href=#437 id=437 data-nosnippet>437</a>            .args([
-<a href=#438 id=438 data-nosnippet>438</a>                <span class="string">"-NoProfile"</span>,
-<a href=#439 id=439 data-nosnippet>439</a>                <span class="string">"-NonInteractive"</span>,
-<a href=#440 id=440 data-nosnippet>440</a>                <span class="string">"-Command"</span>,
-<a href=#441 id=441 data-nosnippet>441</a>                <span class="string">"(Get-CimInstance Win32_VideoController | Select-Object -First 1).Name"</span>,
-<a href=#442 id=442 data-nosnippet>442</a>            ])
-<a href=#443 id=443 data-nosnippet>443</a>            .creation_flags(CREATE_NO_WINDOW)
-<a href=#444 id=444 data-nosnippet>444</a>            .output()
-<a href=#445 id=445 data-nosnippet>445</a>        {
-<a href=#446 id=446 data-nosnippet>446</a>            <span class="kw">let </span>name = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout).trim().to_string();
-<a href=#447 id=447 data-nosnippet>447</a>            <span class="kw">if </span>!name.is_empty() {
-<a href=#448 id=448 data-nosnippet>448</a>                <span class="kw">return </span>name;
-<a href=#449 id=449 data-nosnippet>449</a>            }
-<a href=#450 id=450 data-nosnippet>450</a>        }
-<a href=#451 id=451 data-nosnippet>451</a>    }
-<a href=#452 id=452 data-nosnippet>452</a>    <span class="attr">#[cfg(target_os = <span class="string">"macos"</span>)]
-<a href=#453 id=453 data-nosnippet>453</a>    </span>{
-<a href=#454 id=454 data-nosnippet>454</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(out) = std::process::Command::new(<span class="string">"system_profiler"</span>)
-<a href=#455 id=455 data-nosnippet>455</a>            .args([<span class="string">"SPDisplaysDataType"</span>])
-<a href=#456 id=456 data-nosnippet>456</a>            .output()
-<a href=#457 id=457 data-nosnippet>457</a>        {
-<a href=#458 id=458 data-nosnippet>458</a>            <span class="kw">let </span>text = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout);
-<a href=#459 id=459 data-nosnippet>459</a>            <span class="kw">for </span>line <span class="kw">in </span>text.lines() {
-<a href=#460 id=460 data-nosnippet>460</a>                <span class="kw">let </span>trimmed = line.trim();
-<a href=#461 id=461 data-nosnippet>461</a>                <span class="kw">if </span>trimmed.starts_with(<span class="string">"Chipset Model:"</span>) {
-<a href=#462 id=462 data-nosnippet>462</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(name) = trimmed.strip_prefix(<span class="string">"Chipset Model:"</span>) {
-<a href=#463 id=463 data-nosnippet>463</a>                        <span class="kw">return </span>name.trim().to_string();
-<a href=#464 id=464 data-nosnippet>464</a>                    }
-<a href=#465 id=465 data-nosnippet>465</a>                }
-<a href=#466 id=466 data-nosnippet>466</a>            }
-<a href=#467 id=467 data-nosnippet>467</a>        }
-<a href=#468 id=468 data-nosnippet>468</a>    }
-<a href=#469 id=469 data-nosnippet>469</a>    <span class="attr">#[cfg(target_os = <span class="string">"linux"</span>)]
-<a href=#470 id=470 data-nosnippet>470</a>    </span>{
-<a href=#471 id=471 data-nosnippet>471</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(out) = std::process::Command::new(<span class="string">"lspci"</span>).output() {
-<a href=#472 id=472 data-nosnippet>472</a>            <span class="kw">let </span>text = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout);
-<a href=#473 id=473 data-nosnippet>473</a>            <span class="kw">for </span>line <span class="kw">in </span>text.lines() {
-<a href=#474 id=474 data-nosnippet>474</a>                <span class="kw">let </span>lower = line.to_lowercase();
-<a href=#475 id=475 data-nosnippet>475</a>                <span class="kw">if </span>lower.contains(<span class="string">"vga"</span>)
-<a href=#476 id=476 data-nosnippet>476</a>                    || lower.contains(<span class="string">"3d controller"</span>)
-<a href=#477 id=477 data-nosnippet>477</a>                    || lower.contains(<span class="string">"display"</span>)
-<a href=#478 id=478 data-nosnippet>478</a>                {
-<a href=#479 id=479 data-nosnippet>479</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(pos) = line.find(<span class="string">": "</span>) {
-<a href=#480 id=480 data-nosnippet>480</a>                        <span class="kw">return </span>line[pos + <span class="number">2</span>..].trim().to_string();
-<a href=#481 id=481 data-nosnippet>481</a>                    }
-<a href=#482 id=482 data-nosnippet>482</a>                }
-<a href=#483 id=483 data-nosnippet>483</a>            }
-<a href=#484 id=484 data-nosnippet>484</a>        }
-<a href=#485 id=485 data-nosnippet>485</a>    }
-<a href=#486 id=486 data-nosnippet>486</a>    <span class="string">"Unknown"</span>.to_string()
-<a href=#487 id=487 data-nosnippet>487</a>}
-<a href=#488 id=488 data-nosnippet>488</a>
-<a href=#489 id=489 data-nosnippet>489</a><span class="doccomment">/// Payload of the `stream-overlay-toggle` event broadcast to the windows.
-<a href=#490 id=490 data-nosnippet>490</a></span><span class="attr">#[derive(serde::Serialize, Clone)]
-<a href=#491 id=491 data-nosnippet>491</a></span><span class="kw">struct </span>StreamOverlayPayload {
-<a href=#492 id=492 data-nosnippet>492</a>    <span class="doccomment">/// Whether the streaming overlay should be shown.
-<a href=#493 id=493 data-nosnippet>493</a>    </span>active: bool,
-<a href=#494 id=494 data-nosnippet>494</a>}
-<a href=#495 id=495 data-nosnippet>495</a>
-<a href=#496 id=496 data-nosnippet>496</a><span class="attr">#[tauri::command]
-<a href=#497 id=497 data-nosnippet>497</a></span><span class="kw">async fn </span>set_stream_overlay(app: tauri::AppHandle, active: bool) -&gt; <span class="prelude-ty">Result</span>&lt;(), String&gt; {
-<a href=#498 id=498 data-nosnippet>498</a>    app.emit(<span class="string">"stream-overlay-toggle"</span>, StreamOverlayPayload { active })
-<a href=#499 id=499 data-nosnippet>499</a>        .map_err(|e| e.to_string())
-<a href=#500 id=500 data-nosnippet>500</a>}
-<a href=#501 id=501 data-nosnippet>501</a>
-<a href=#502 id=502 data-nosnippet>502</a><span class="doccomment">/// Entry point: configures the global thread pool, registers plugins,
-<a href=#503 id=503 data-nosnippet>503</a>/// protocols and managed state, builds the tray icon and the
-<a href=#504 id=504 data-nosnippet>504</a>/// close-confirmation flow, then hands the IPC command table to Tauri and
-<a href=#505 id=505 data-nosnippet>505</a>/// runs the event loop.
-<a href=#506 id=506 data-nosnippet>506</a></span><span class="kw">fn </span>main() -&gt; <span class="prelude-ty">Result</span>&lt;(), Box&lt;<span class="kw">dyn </span>std::error::Error&gt;&gt; {
-<a href=#507 id=507 data-nosnippet>507</a>    rayon::ThreadPoolBuilder::new()
-<a href=#508 id=508 data-nosnippet>508</a>        .num_threads(<span class="number">2</span>)
-<a href=#509 id=509 data-nosnippet>509</a>        .build_global()
-<a href=#510 id=510 data-nosnippet>510</a>        .ok();
-<a href=#511 id=511 data-nosnippet>511</a>
-<a href=#512 id=512 data-nosnippet>512</a>    tauri::Builder::default()
-<a href=#513 id=513 data-nosnippet>513</a>        .register_uri_scheme_protocol(<span class="string">"lumen-module"</span>, handle_module_request)
-<a href=#514 id=514 data-nosnippet>514</a>        .register_asynchronous_uri_scheme_protocol(<span class="string">"lumen"</span>, thumbnail::protocol::handle_lumen_request)
-<a href=#515 id=515 data-nosnippet>515</a>        .register_asynchronous_uri_scheme_protocol(
-<a href=#516 id=516 data-nosnippet>516</a>            <span class="string">"lumen-thumb"</span>,
-<a href=#517 id=517 data-nosnippet>517</a>            thumbnail::protocol::handle_lumen_request,
-<a href=#518 id=518 data-nosnippet>518</a>        )
-<a href=#519 id=519 data-nosnippet>519</a>        .plugin(tauri_plugin_os::init())
-<a href=#520 id=520 data-nosnippet>520</a>        .plugin(tauri_plugin_store::Builder::new().build())
-<a href=#521 id=521 data-nosnippet>521</a>        .plugin(tauri_plugin_sql::Builder::new().build())
-<a href=#522 id=522 data-nosnippet>522</a>        .manage(WindowState {
-<a href=#523 id=523 data-nosnippet>523</a>            positions: Mutex::new(HashMap::new()),
-<a href=#524 id=524 data-nosnippet>524</a>        })
-<a href=#525 id=525 data-nosnippet>525</a>        .manage(SurfaceStore {
-<a href=#526 id=526 data-nosnippet>526</a>            states: Mutex::new(HashMap::new()),
-<a href=#527 id=527 data-nosnippet>527</a>        })
-<a href=#528 id=528 data-nosnippet>528</a>        .manage(devices::default_device_state())
-<a href=#529 id=529 data-nosnippet>529</a>        .manage(module_runtime::SqliteConnectionCache::new())
-<a href=#530 id=530 data-nosnippet>530</a>        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
-<a href=#531 id=531 data-nosnippet>531</a>            <span class="macro">println!</span>(<span class="string">"Single instance callback:"</span>);
-<a href=#532 id=532 data-nosnippet>532</a>            <span class="macro">println!</span>(<span class="string">"  args: {:?}"</span>, args);
-<a href=#533 id=533 data-nosnippet>533</a>            <span class="macro">println!</span>(<span class="string">"  cwd: {:?}"</span>, cwd);
-<a href=#534 id=534 data-nosnippet>534</a>
-<a href=#535 id=535 data-nosnippet>535</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = app.get_webview_window(<span class="string">"main"</span>) {
-<a href=#536 id=536 data-nosnippet>536</a>                <span class="kw">let _ </span>= window.set_focus();
-<a href=#537 id=537 data-nosnippet>537</a>                <span class="kw">let _ </span>= window.unminimize();
-<a href=#538 id=538 data-nosnippet>538</a>                <span class="kw">let _ </span>= window.show();
-<a href=#539 id=539 data-nosnippet>539</a>            }
-<a href=#540 id=540 data-nosnippet>540</a>
-<a href=#541 id=541 data-nosnippet>541</a>            <span class="kw">let _ </span>= app.emit(<span class="string">"single-instance"</span>, args);
-<a href=#542 id=542 data-nosnippet>542</a>        }))
-<a href=#543 id=543 data-nosnippet>543</a>        .plugin(tauri_plugin_shell::init())
-<a href=#544 id=544 data-nosnippet>544</a>        .plugin(tauri_plugin_fs::init())
-<a href=#545 id=545 data-nosnippet>545</a>        .plugin(
-<a href=#546 id=546 data-nosnippet>546</a>            tauri_plugin_window_state::Builder::new()
-<a href=#547 id=547 data-nosnippet>547</a>                <span class="comment">// The splash is a fixed-size, always-centered transient window;
-<a href=#548 id=548 data-nosnippet>548</a>                // restoring a previous position/size for it leaves it stranded
-<a href=#549 id=549 data-nosnippet>549</a>                // in a corner on monitors with a different size or DPI scale.
-<a href=#550 id=550 data-nosnippet>550</a>                </span>.with_denylist(<span class="kw-2">&amp;</span>[<span class="string">"splashscreen"</span>])
-<a href=#551 id=551 data-nosnippet>551</a>                .with_state_flags(
-<a href=#552 id=552 data-nosnippet>552</a>                    StateFlags::all()
-<a href=#553 id=553 data-nosnippet>553</a>                        &amp; !StateFlags::DECORATIONS
-<a href=#554 id=554 data-nosnippet>554</a>                        &amp; !StateFlags::VISIBLE
-<a href=#555 id=555 data-nosnippet>555</a>                        &amp; !StateFlags::MAXIMIZED,
-<a href=#556 id=556 data-nosnippet>556</a>                )
-<a href=#557 id=557 data-nosnippet>557</a>                .build(),
-<a href=#558 id=558 data-nosnippet>558</a>        )
-<a href=#559 id=559 data-nosnippet>559</a>        .plugin(tauri_plugin_log::Builder::new().build())
-<a href=#560 id=560 data-nosnippet>560</a>        .plugin(tauri_plugin_opener::init())
-<a href=#561 id=561 data-nosnippet>561</a>        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-<a href=#562 id=562 data-nosnippet>562</a>        .plugin(tauri_plugin_dialog::init())
-<a href=#563 id=563 data-nosnippet>563</a>        .plugin(tauri_plugin_deep_link::init())
-<a href=#564 id=564 data-nosnippet>564</a>        .plugin(tauri_plugin_websocket::init())
-<a href=#565 id=565 data-nosnippet>565</a>        .plugin(tauri_plugin_notification::init())
-<a href=#566 id=566 data-nosnippet>566</a>        .plugin(tauri_plugin_updater::Builder::new().build())
-<a href=#567 id=567 data-nosnippet>567</a>        .manage(updates::UpdateState::default())
-<a href=#568 id=568 data-nosnippet>568</a>        .setup(|app| {
-<a href=#569 id=569 data-nosnippet>569</a>            paths::init(app.handle()).expect(<span class="string">"failed to resolve app paths"</span>);
-<a href=#570 id=570 data-nosnippet>570</a>
-<a href=#571 id=571 data-nosnippet>571</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(splash) = app.get_webview_window(<span class="string">"splashscreen"</span>) {
-<a href=#572 id=572 data-nosnippet>572</a>                center_window_on_monitor(<span class="kw-2">&amp;</span>splash);
-<a href=#573 id=573 data-nosnippet>573</a>            }
-<a href=#574 id=574 data-nosnippet>574</a>
-<a href=#575 id=575 data-nosnippet>575</a>            <span class="kw">let </span>runtime = ModuleRuntime::init(app.handle())
-<a href=#576 id=576 data-nosnippet>576</a>                .expect(<span class="string">"failed to initialize module runtime"</span>);
-<a href=#577 id=577 data-nosnippet>577</a>            app.manage(runtime);
-<a href=#578 id=578 data-nosnippet>578</a>
-<a href=#579 id=579 data-nosnippet>579</a>            <span class="kw">let </span>app_handle = app.handle().clone();
-<a href=#580 id=580 data-nosnippet>580</a>            async_runtime::spawn(<span class="kw">async move </span>{
-<a href=#581 id=581 data-nosnippet>581</a>                start_dev_server(app_handle).<span class="kw">await</span>;
-<a href=#582 id=582 data-nosnippet>582</a>            });
-<a href=#583 id=583 data-nosnippet>583</a>
-<a href=#584 id=584 data-nosnippet>584</a>            devices::ensure_remote_access_ready(<span class="kw-2">&amp;</span>app.handle()).map_err(|e| e.to_string())<span class="question-mark">?</span>;
-<a href=#585 id=585 data-nosnippet>585</a>            <span class="kw">let </span>streaming_state = streaming::initialize_streaming_state(<span class="kw-2">&amp;</span>app.handle())<span class="question-mark">?</span>;
-<a href=#586 id=586 data-nosnippet>586</a>            app.manage(streaming_state);
-<a href=#587 id=587 data-nosnippet>587</a>            <span class="kw">let </span>chat_state = chat::initialize_chat_state()<span class="question-mark">?</span>;
-<a href=#588 id=588 data-nosnippet>588</a>            app.manage(chat_state.clone());
-<a href=#589 id=589 data-nosnippet>589</a>            <span class="kw">let </span>queue_store = queue::initialize_queue_store()<span class="question-mark">?</span>;
-<a href=#590 id=590 data-nosnippet>590</a>            app.manage(queue_store);
-<a href=#591 id=591 data-nosnippet>591</a>            <span class="kw">let </span>media_store = media::initialize_media_store()<span class="question-mark">?</span>;
-<a href=#592 id=592 data-nosnippet>592</a>            app.manage(media_store);
-<a href=#593 id=593 data-nosnippet>593</a>
-<a href=#594 id=594 data-nosnippet>594</a>            <span class="kw">let </span>resync_handle = app.handle().clone();
-<a href=#595 id=595 data-nosnippet>595</a>            tauri::async_runtime::spawn(<span class="kw">async move </span>{
-<a href=#596 id=596 data-nosnippet>596</a>                <span class="kw">for </span>media_type <span class="kw">in </span><span class="kw">crate</span>::paths::MEDIA_TYPES {
-<a href=#597 id=597 data-nosnippet>597</a>                    <span class="kw">let </span>store = resync_handle.state::&lt;media::MediaStore&gt;();
-<a href=#598 id=598 data-nosnippet>598</a>                    <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = media::resync_media_type(<span class="kw-2">&amp;</span>store, media_type).<span class="kw">await </span>{
-<a href=#599 id=599 data-nosnippet>599</a>                        <span class="macro">eprintln!</span>(<span class="string">"startup media resync failed for {media_type}: {e}"</span>);
-<a href=#600 id=600 data-nosnippet>600</a>                    }
-<a href=#601 id=601 data-nosnippet>601</a>                }
-<a href=#602 id=602 data-nosnippet>602</a>            });
-<a href=#603 id=603 data-nosnippet>603</a>            <span class="kw">let </span>download_state = download::initialize_download_state(<span class="kw-2">&amp;</span>app.handle())<span class="question-mark">?</span>;
-<a href=#604 id=604 data-nosnippet>604</a>            app.manage(download_state);
-<a href=#605 id=605 data-nosnippet>605</a>            <span class="kw">let </span>app_handle_for_deps = app.handle().clone();
-<a href=#606 id=606 data-nosnippet>606</a>            async_runtime::spawn(<span class="kw">async move </span>{
-<a href=#607 id=607 data-nosnippet>607</a>                <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = download::download_dependencies(app_handle_for_deps).<span class="kw">await </span>{
-<a href=#608 id=608 data-nosnippet>608</a>                    <span class="macro">eprintln!</span>(<span class="string">"[startup] Failed to download dependencies: {}"</span>, e);
-<a href=#609 id=609 data-nosnippet>609</a>                }
-<a href=#610 id=610 data-nosnippet>610</a>            });
-<a href=#611 id=611 data-nosnippet>611</a>
-<a href=#612 id=612 data-nosnippet>612</a>            <span class="kw">let </span>app_handle_clone = app.handle().clone();
-<a href=#613 id=613 data-nosnippet>613</a>            async_runtime::spawn(<span class="kw">async move </span>{
-<a href=#614 id=614 data-nosnippet>614</a>                <span class="kw">let </span>listener = <span class="kw">match </span>TcpListener::bind(<span class="string">"0.0.0.0:8080"</span>).<span class="kw">await </span>{
-<a href=#615 id=615 data-nosnippet>615</a>                    <span class="prelude-val">Ok</span>(l) =&gt; l,
-<a href=#616 id=616 data-nosnippet>616</a>                    <span class="prelude-val">Err</span>(e) =&gt; {
-<a href=#617 id=617 data-nosnippet>617</a>                        <span class="macro">eprintln!</span>(<span class="string">"[websocket] Failed to bind to port 8080: {e}"</span>);
-<a href=#618 id=618 data-nosnippet>618</a>                        <span class="kw">return</span>;
-<a href=#619 id=619 data-nosnippet>619</a>                    }
-<a href=#620 id=620 data-nosnippet>620</a>                };
-<a href=#621 id=621 data-nosnippet>621</a>                <span class="kw">while let </span><span class="prelude-val">Ok</span>((stream, <span class="kw">_</span>)) = listener.accept().<span class="kw">await </span>{
-<a href=#622 id=622 data-nosnippet>622</a>                    <span class="kw">let </span>peer = stream
-<a href=#623 id=623 data-nosnippet>623</a>                        .peer_addr()
-<a href=#624 id=624 data-nosnippet>624</a>                        .expect(<span class="string">"connected streams should have a peer address"</span>);
-<a href=#625 id=625 data-nosnippet>625</a>
-<a href=#626 id=626 data-nosnippet>626</a>                    async_runtime::spawn(websocket::accept_connection(
-<a href=#627 id=627 data-nosnippet>627</a>                        peer,
-<a href=#628 id=628 data-nosnippet>628</a>                        stream,
-<a href=#629 id=629 data-nosnippet>629</a>                        app_handle_clone.clone(),
-<a href=#630 id=630 data-nosnippet>630</a>                    ));
-<a href=#631 id=631 data-nosnippet>631</a>                }
-<a href=#632 id=632 data-nosnippet>632</a>            });
-<a href=#633 id=633 data-nosnippet>633</a>
-<a href=#634 id=634 data-nosnippet>634</a>            <span class="kw">let </span>show = MenuItemBuilder::with_id(<span class="string">"show"</span>, <span class="string">"Show Lumen"</span>).build(app)<span class="question-mark">?</span>;
-<a href=#635 id=635 data-nosnippet>635</a>            <span class="kw">let </span>quit = MenuItemBuilder::with_id(<span class="string">"quit"</span>, <span class="string">"Quit"</span>).build(app)<span class="question-mark">?</span>;
-<a href=#636 id=636 data-nosnippet>636</a>            <span class="kw">let </span>menu = MenuBuilder::new(app)
-<a href=#637 id=637 data-nosnippet>637</a>                .item(<span class="kw-2">&amp;</span>show)
-<a href=#638 id=638 data-nosnippet>638</a>                .separator()
-<a href=#639 id=639 data-nosnippet>639</a>                .item(<span class="kw-2">&amp;</span>quit)
-<a href=#640 id=640 data-nosnippet>640</a>                .build()<span class="question-mark">?</span>;
-<a href=#641 id=641 data-nosnippet>641</a>
-<a href=#642 id=642 data-nosnippet>642</a>            TrayIconBuilder::new()
-<a href=#643 id=643 data-nosnippet>643</a>                .icon(app.default_window_icon().unwrap().clone())
-<a href=#644 id=644 data-nosnippet>644</a>                .menu(<span class="kw-2">&amp;</span>menu)
-<a href=#645 id=645 data-nosnippet>645</a>                .tooltip(<span class="string">"Lumen"</span>)
-<a href=#646 id=646 data-nosnippet>646</a>                .on_menu_event(|app, event| <span class="kw">match </span>event.id.as_ref() {
-<a href=#647 id=647 data-nosnippet>647</a>                    <span class="string">"show" </span>=&gt; {
-<a href=#648 id=648 data-nosnippet>648</a>                        <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = app.get_webview_window(<span class="string">"main"</span>) {
-<a href=#649 id=649 data-nosnippet>649</a>                            <span class="kw">let _ </span>= window.show();
-<a href=#650 id=650 data-nosnippet>650</a>                            <span class="kw">let _ </span>= window.set_focus();
-<a href=#651 id=651 data-nosnippet>651</a>                        }
-<a href=#652 id=652 data-nosnippet>652</a>                    }
-<a href=#653 id=653 data-nosnippet>653</a>                    <span class="string">"quit" </span>=&gt; {
-<a href=#654 id=654 data-nosnippet>654</a>                        app.exit(<span class="number">0</span>);
-<a href=#655 id=655 data-nosnippet>655</a>                    }
-<a href=#656 id=656 data-nosnippet>656</a>                    <span class="kw">_ </span>=&gt; {}
-<a href=#657 id=657 data-nosnippet>657</a>                })
-<a href=#658 id=658 data-nosnippet>658</a>                .on_tray_icon_event(|tray, event| {
-<a href=#659 id=659 data-nosnippet>659</a>                    <span class="kw">if let </span>TrayIconEvent::Click {
-<a href=#660 id=660 data-nosnippet>660</a>                        button: MouseButton::Left,
-<a href=#661 id=661 data-nosnippet>661</a>                        button_state: MouseButtonState::Up,
-<a href=#662 id=662 data-nosnippet>662</a>                        ..
-<a href=#663 id=663 data-nosnippet>663</a>                    } = event
-<a href=#664 id=664 data-nosnippet>664</a>                    {
-<a href=#665 id=665 data-nosnippet>665</a>                        <span class="kw">let </span>app = tray.app_handle();
-<a href=#666 id=666 data-nosnippet>666</a>                        <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = app.get_webview_window(<span class="string">"main"</span>) {
-<a href=#667 id=667 data-nosnippet>667</a>                            <span class="kw">let _ </span>= window.show();
-<a href=#668 id=668 data-nosnippet>668</a>                            <span class="kw">let _ </span>= window.set_focus();
-<a href=#669 id=669 data-nosnippet>669</a>                        }
-<a href=#670 id=670 data-nosnippet>670</a>                    }
-<a href=#671 id=671 data-nosnippet>671</a>                })
-<a href=#672 id=672 data-nosnippet>672</a>                .build(app)<span class="question-mark">?</span>;
-<a href=#673 id=673 data-nosnippet>673</a>
-<a href=#674 id=674 data-nosnippet>674</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = app.get_webview_window(<span class="string">"main"</span>) {
-<a href=#675 id=675 data-nosnippet>675</a>                <span class="kw">let </span>app_handle = app.handle().clone();
-<a href=#676 id=676 data-nosnippet>676</a>                <span class="kw">let </span>window_clone = window.clone();
-<a href=#677 id=677 data-nosnippet>677</a>
-<a href=#678 id=678 data-nosnippet>678</a>                <span class="kw">let </span>locale = tauri_plugin_os::locale().unwrap_or_default();
-<a href=#679 id=679 data-nosnippet>679</a>                <span class="kw">let </span>is_portuguese = locale.starts_with(<span class="string">"pt"</span>);
-<a href=#680 id=680 data-nosnippet>680</a>
-<a href=#681 id=681 data-nosnippet>681</a>                window.on_window_event(<span class="kw">move </span>|event| {
-<a href=#682 id=682 data-nosnippet>682</a>                    <span class="kw">if let </span>tauri::WindowEvent::CloseRequested { api, .. } = event {
-<a href=#683 id=683 data-nosnippet>683</a>                        api.prevent_close();
-<a href=#684 id=684 data-nosnippet>684</a>
-<a href=#685 id=685 data-nosnippet>685</a>                        <span class="kw">let </span>(message, keep_btn, close_btn, cancel_btn) = <span class="kw">if </span>is_portuguese {
-<a href=#686 id=686 data-nosnippet>686</a>                            (
-<a href=#687 id=687 data-nosnippet>687</a>                                <span class="string">"Deseja manter o Lumen em segundo plano?"</span>,
-<a href=#688 id=688 data-nosnippet>688</a>                                <span class="string">"Manter em segundo plano"</span>,
-<a href=#689 id=689 data-nosnippet>689</a>                                <span class="string">"Fechar"</span>,
-<a href=#690 id=690 data-nosnippet>690</a>                                <span class="string">"Cancelar"</span>,
-<a href=#691 id=691 data-nosnippet>691</a>                            )
-<a href=#692 id=692 data-nosnippet>692</a>                        } <span class="kw">else </span>{
-<a href=#693 id=693 data-nosnippet>693</a>                            (
-<a href=#694 id=694 data-nosnippet>694</a>                                <span class="string">"Keep Lumen running in the background?"</span>,
-<a href=#695 id=695 data-nosnippet>695</a>                                <span class="string">"Keep in background"</span>,
-<a href=#696 id=696 data-nosnippet>696</a>                                <span class="string">"Close"</span>,
-<a href=#697 id=697 data-nosnippet>697</a>                                <span class="string">"Cancel"</span>,
-<a href=#698 id=698 data-nosnippet>698</a>                            )
-<a href=#699 id=699 data-nosnippet>699</a>                        };
-<a href=#700 id=700 data-nosnippet>700</a>
-<a href=#701 id=701 data-nosnippet>701</a>                        <span class="kw">let </span>keep_label = keep_btn.to_string();
-<a href=#702 id=702 data-nosnippet>702</a>                        <span class="kw">let </span>close_label = close_btn.to_string();
-<a href=#703 id=703 data-nosnippet>703</a>
-<a href=#704 id=704 data-nosnippet>704</a>                        <span class="kw">let </span>app = app_handle.clone();
-<a href=#705 id=705 data-nosnippet>705</a>                        <span class="kw">let </span>win = window_clone.clone();
-<a href=#706 id=706 data-nosnippet>706</a>
-<a href=#707 id=707 data-nosnippet>707</a>                        app_handle
-<a href=#708 id=708 data-nosnippet>708</a>                            .dialog()
-<a href=#709 id=709 data-nosnippet>709</a>                            .message(message)
-<a href=#710 id=710 data-nosnippet>710</a>                            .buttons(MessageDialogButtons::YesNoCancelCustom(
-<a href=#711 id=711 data-nosnippet>711</a>                                keep_btn.into(),
-<a href=#712 id=712 data-nosnippet>712</a>                                close_btn.into(),
-<a href=#713 id=713 data-nosnippet>713</a>                                cancel_btn.into(),
-<a href=#714 id=714 data-nosnippet>714</a>                            ))
-<a href=#715 id=715 data-nosnippet>715</a>                            .title(<span class="string">"Lumen"</span>)
-<a href=#716 id=716 data-nosnippet>716</a>                            .show_with_result(<span class="kw">move </span>|result| {
-<a href=#717 id=717 data-nosnippet>717</a>                                <span class="kw">use </span>tauri_plugin_dialog::MessageDialogResult <span class="kw">as </span>DialogResult;
-<a href=#718 id=718 data-nosnippet>718</a>
-<a href=#719 id=719 data-nosnippet>719</a>                                <span class="kw">match </span>result {
-<a href=#720 id=720 data-nosnippet>720</a>                                    DialogResult::Custom(clicked) <span class="kw">if </span>clicked == keep_label =&gt; {
-<a href=#721 id=721 data-nosnippet>721</a>                                        <span class="kw">let _ </span>= app.save_window_state(
-<a href=#722 id=722 data-nosnippet>722</a>                                            StateFlags::all()
-<a href=#723 id=723 data-nosnippet>723</a>                                                &amp; !StateFlags::DECORATIONS
-<a href=#724 id=724 data-nosnippet>724</a>                                                &amp; !StateFlags::VISIBLE,
-<a href=#725 id=725 data-nosnippet>725</a>                                        );
-<a href=#726 id=726 data-nosnippet>726</a>                                        <span class="kw">let _ </span>= win.hide();
-<a href=#727 id=727 data-nosnippet>727</a>                                    }
-<a href=#728 id=728 data-nosnippet>728</a>                                    DialogResult::Custom(clicked) <span class="kw">if </span>clicked == close_label =&gt; {
-<a href=#729 id=729 data-nosnippet>729</a>                                        app.exit(<span class="number">0</span>);
-<a href=#730 id=730 data-nosnippet>730</a>                                    }
-<a href=#731 id=731 data-nosnippet>731</a>                                    <span class="kw">_ </span>=&gt; {}
-<a href=#732 id=732 data-nosnippet>732</a>                                }
-<a href=#733 id=733 data-nosnippet>733</a>                            });
-<a href=#734 id=734 data-nosnippet>734</a>                    }
-<a href=#735 id=735 data-nosnippet>735</a>                });
-<a href=#736 id=736 data-nosnippet>736</a>            }
-<a href=#737 id=737 data-nosnippet>737</a>
-<a href=#738 id=738 data-nosnippet>738</a>            <span class="prelude-val">Ok</span>(())
-<a href=#739 id=739 data-nosnippet>739</a>        })
-<a href=#740 id=740 data-nosnippet>740</a>        .invoke_handler(<span class="macro">tauri::generate_handler!</span>[
-<a href=#741 id=741 data-nosnippet>741</a>            close_splashscreen,
-<a href=#742 id=742 data-nosnippet>742</a>            get_exe_dir,
-<a href=#743 id=743 data-nosnippet>743</a>            paths::get_app_paths,
-<a href=#744 id=744 data-nosnippet>744</a>            paths::set_media_folder,
-<a href=#745 id=745 data-nosnippet>745</a>            paths::restart_app,
-<a href=#746 id=746 data-nosnippet>746</a>            open_folder,
-<a href=#747 id=747 data-nosnippet>747</a>            create_window,
-<a href=#748 id=748 data-nosnippet>748</a>            create_overlay_window,
-<a href=#749 id=749 data-nosnippet>749</a>            create_surface_window,
-<a href=#750 id=750 data-nosnippet>750</a>            set_surface_state,
-<a href=#751 id=751 data-nosnippet>751</a>            get_surface_state,
-<a href=#752 id=752 data-nosnippet>752</a>            save_window_position,
-<a href=#753 id=753 data-nosnippet>753</a>            get_system_fonts,
-<a href=#754 id=754 data-nosnippet>754</a>            get_system_info,
-<a href=#755 id=755 data-nosnippet>755</a>            filescan::scan_media_files,
-<a href=#756 id=756 data-nosnippet>756</a>            devices::get_local_ip,
-<a href=#757 id=757 data-nosnippet>757</a>            devices::gen_reg_token,
-<a href=#758 id=758 data-nosnippet>758</a>            devices::get_devices,
-<a href=#759 id=759 data-nosnippet>759</a>            devices::get_remote_access_settings,
-<a href=#760 id=760 data-nosnippet>760</a>            devices::update_remote_access_settings,
-<a href=#761 id=761 data-nosnippet>761</a>            devices::toggle_device,
-<a href=#762 id=762 data-nosnippet>762</a>            devices::update_device_permissions,
-<a href=#763 id=763 data-nosnippet>763</a>            devices::remove_device,
-<a href=#764 id=764 data-nosnippet>764</a>            devices::broadcast_remote_event,
-<a href=#765 id=765 data-nosnippet>765</a>            streaming::manager::get_streaming_config,
-<a href=#766 id=766 data-nosnippet>766</a>            streaming::manager::update_streaming_config,
-<a href=#767 id=767 data-nosnippet>767</a>            streaming::manager::get_streaming_status,
-<a href=#768 id=768 data-nosnippet>768</a>            streaming::manager::set_stream_content_protected,
-<a href=#769 id=769 data-nosnippet>769</a>            streaming::manager::set_stream_master_volume,
-<a href=#770 id=770 data-nosnippet>770</a>            streaming::manager::set_stream_device_volume,
-<a href=#771 id=771 data-nosnippet>771</a>            streaming::manager::set_mobile_preview_device,
-<a href=#772 id=772 data-nosnippet>772</a>            streaming::manager::push_stream_slide,
-<a href=#773 id=773 data-nosnippet>773</a>            streaming::manager::push_stream_blank,
-<a href=#774 id=774 data-nosnippet>774</a>            chat::send_chat_message,
-<a href=#775 id=775 data-nosnippet>775</a>            chat::send_chat_file,
-<a href=#776 id=776 data-nosnippet>776</a>            chat::get_chat_messages,
-<a href=#777 id=777 data-nosnippet>777</a>            chat::get_chat_config,
-<a href=#778 id=778 data-nosnippet>778</a>            chat::set_chat_config,
-<a href=#779 id=779 data-nosnippet>779</a>            chat::clear_chat_history,
-<a href=#780 id=780 data-nosnippet>780</a>            chat::send_chat_reaction,
-<a href=#781 id=781 data-nosnippet>781</a>            chat::send_chat_typing,
-<a href=#782 id=782 data-nosnippet>782</a>            chat::delete_chat_message,
-<a href=#783 id=783 data-nosnippet>783</a>            set_stream_overlay,
-<a href=#784 id=784 data-nosnippet>784</a>            thumbnail::get_thumbnail,
-<a href=#785 id=785 data-nosnippet>785</a>            thumbnail::get_remote_thumbnail,
-<a href=#786 id=786 data-nosnippet>786</a>            url_media::resolve_youtube,
-<a href=#787 id=787 data-nosnippet>787</a>            module_runtime::module_list_installed,
-<a href=#788 id=788 data-nosnippet>788</a>            module_runtime::module_install,
-<a href=#789 id=789 data-nosnippet>789</a>            module_runtime::module_get,
-<a href=#790 id=790 data-nosnippet>790</a>            module_runtime::module_enable,
-<a href=#791 id=791 data-nosnippet>791</a>            module_runtime::module_disable,
-<a href=#792 id=792 data-nosnippet>792</a>            module_runtime::module_uninstall,
-<a href=#793 id=793 data-nosnippet>793</a>            module_runtime::module_data_json_load,
-<a href=#794 id=794 data-nosnippet>794</a>            module_runtime::module_data_json_save,
-<a href=#795 id=795 data-nosnippet>795</a>            module_runtime::module_data_json_set,
-<a href=#796 id=796 data-nosnippet>796</a>            module_runtime::module_data_json_delete,
-<a href=#797 id=797 data-nosnippet>797</a>            module_runtime::module_fs_read,
-<a href=#798 id=798 data-nosnippet>798</a>            module_runtime::module_fs_write,
-<a href=#799 id=799 data-nosnippet>799</a>            module_runtime::module_fs_exists,
-<a href=#800 id=800 data-nosnippet>800</a>            module_runtime::module_fs_list,
-<a href=#801 id=801 data-nosnippet>801</a>            module_runtime::module_fs_remove,
-<a href=#802 id=802 data-nosnippet>802</a>            module_runtime::module_data_sqlite_open,
-<a href=#803 id=803 data-nosnippet>803</a>            module_runtime::module_data_sqlite_exec,
-<a href=#804 id=804 data-nosnippet>804</a>            module_runtime::module_data_sqlite_query,
-<a href=#805 id=805 data-nosnippet>805</a>            module_runtime::module_data_sqlite_migrate,
-<a href=#806 id=806 data-nosnippet>806</a>            module_runtime::module_data_sqlite_close,
-<a href=#807 id=807 data-nosnippet>807</a>            module_runtime::net::module_net_request,
-<a href=#808 id=808 data-nosnippet>808</a>            module_runtime::store::store_fetch_catalog,
-<a href=#809 id=809 data-nosnippet>809</a>            module_runtime::store::store_get_release,
-<a href=#810 id=810 data-nosnippet>810</a>            module_runtime::store::store_get_readme,
-<a href=#811 id=811 data-nosnippet>811</a>            module_runtime::store::store_get_manifest,
-<a href=#812 id=812 data-nosnippet>812</a>            module_runtime::store::store_download_module,
-<a href=#813 id=813 data-nosnippet>813</a>            module_runtime::store::store_install,
-<a href=#814 id=814 data-nosnippet>814</a>            module_runtime::store::store_update_installed,
-<a href=#815 id=815 data-nosnippet>815</a>            module_runtime::themes::module_theme_add,
-<a href=#816 id=816 data-nosnippet>816</a>            presentation::extract_presentation_metadata,
-<a href=#817 id=817 data-nosnippet>817</a>            queue::queue_load,
-<a href=#818 id=818 data-nosnippet>818</a>            queue::queue_load_rows,
-<a href=#819 id=819 data-nosnippet>819</a>            queue::queue_load_trigger_entries,
-<a href=#820 id=820 data-nosnippet>820</a>            queue::queue_add_trigger_entry,
-<a href=#821 id=821 data-nosnippet>821</a>            queue::queue_remove_trigger_entry,
-<a href=#822 id=822 data-nosnippet>822</a>            queue::queue_toggle_trigger_played,
-<a href=#823 id=823 data-nosnippet>823</a>            queue::queue_exists,
-<a href=#824 id=824 data-nosnippet>824</a>            queue::queue_add_to_queue,
-<a href=#825 id=825 data-nosnippet>825</a>            queue::queue_play_next,
-<a href=#826 id=826 data-nosnippet>826</a>            queue::queue_add_url_to_queue,
-<a href=#827 id=827 data-nosnippet>827</a>            queue::queue_add_playlist_url_to_queue,
-<a href=#828 id=828 data-nosnippet>828</a>            queue::queue_remove,
-<a href=#829 id=829 data-nosnippet>829</a>            queue::queue_mark_played,
-<a href=#830 id=830 data-nosnippet>830</a>            queue::queue_toggle_played,
-<a href=#831 id=831 data-nosnippet>831</a>            queue::queue_shift,
-<a href=#832 id=832 data-nosnippet>832</a>            queue::queue_clear,
-<a href=#833 id=833 data-nosnippet>833</a>            queue::queue_reorder,
-<a href=#834 id=834 data-nosnippet>834</a>            queue::queue_update_all_positions,
-<a href=#835 id=835 data-nosnippet>835</a>            queue::queue_shuffle,
-<a href=#836 id=836 data-nosnippet>836</a>            queue::queue_update_metadata,
-<a href=#837 id=837 data-nosnippet>837</a>            media::media_initialize,
-<a href=#838 id=838 data-nosnippet>838</a>            media::media_sync_type,
-<a href=#839 id=839 data-nosnippet>839</a>            media::media_list,
-<a href=#840 id=840 data-nosnippet>840</a>            media::media_list_folder,
-<a href=#841 id=841 data-nosnippet>841</a>            media::media_search_files,
-<a href=#842 id=842 data-nosnippet>842</a>            media::media_insert,
-<a href=#843 id=843 data-nosnippet>843</a>            media::media_insert_url,
-<a href=#844 id=844 data-nosnippet>844</a>            media::media_insert_playlist,
-<a href=#845 id=845 data-nosnippet>845</a>            media::media_search,
-<a href=#846 id=846 data-nosnippet>846</a>            media::media_search_multi,
-<a href=#847 id=847 data-nosnippet>847</a>            media::media_upload_files,
-<a href=#848 id=848 data-nosnippet>848</a>            media::media_list_by_type,
-<a href=#849 id=849 data-nosnippet>849</a>            media::media_get_by_id,
-<a href=#850 id=850 data-nosnippet>850</a>            media::media_get_by_path,
-<a href=#851 id=851 data-nosnippet>851</a>            media::media_get_file_info_by_path,
-<a href=#852 id=852 data-nosnippet>852</a>            media::media_get_file_info_by_id,
-<a href=#853 id=853 data-nosnippet>853</a>            media::media_get_file_info_by_original_url,
-<a href=#854 id=854 data-nosnippet>854</a>            media::media_delete,
-<a href=#855 id=855 data-nosnippet>855</a>            media::media_delete_folder,
-<a href=#856 id=856 data-nosnippet>856</a>            media::media_create_folder,
-<a href=#857 id=857 data-nosnippet>857</a>            media::media_rename_folder,
-<a href=#858 id=858 data-nosnippet>858</a>            media::media_move_file,
-<a href=#859 id=859 data-nosnippet>859</a>            media::media_update_file_folder,
-<a href=#860 id=860 data-nosnippet>860</a>            media::media_update_download_status,
-<a href=#861 id=861 data-nosnippet>861</a>            media::media_sync_themes,
-<a href=#862 id=862 data-nosnippet>862</a>            media::media_list_themes,
-<a href=#863 id=863 data-nosnippet>863</a>            media::media_insert_theme,
-<a href=#864 id=864 data-nosnippet>864</a>            media::media_delete_theme,
-<a href=#865 id=865 data-nosnippet>865</a>            metadata::extract_metadata,
-<a href=#866 id=866 data-nosnippet>866</a>            lyrics::lyric_parse,
-<a href=#867 id=867 data-nosnippet>867</a>            lyrics::lyric_serialize,
-<a href=#868 id=868 data-nosnippet>868</a>            lyrics::lyric_build_search_content,
-<a href=#869 id=869 data-nosnippet>869</a>            background_presets::bg_preset_list,
-<a href=#870 id=870 data-nosnippet>870</a>            background_presets::bg_preset_save,
-<a href=#871 id=871 data-nosnippet>871</a>            background_presets::bg_preset_delete,
-<a href=#872 id=872 data-nosnippet>872</a>            profiles::profile_list,
-<a href=#873 id=873 data-nosnippet>873</a>            profiles::profile_save,
-<a href=#874 id=874 data-nosnippet>874</a>            profiles::profile_delete,
-<a href=#875 id=875 data-nosnippet>875</a>            download::check_dependencies,
-<a href=#876 id=876 data-nosnippet>876</a>            download::download_dependencies,
-<a href=#877 id=877 data-nosnippet>877</a>            download::list_dependencies,
-<a href=#878 id=878 data-nosnippet>878</a>            download::download_video,
-<a href=#879 id=879 data-nosnippet>879</a>            download::cancel_download,
-<a href=#880 id=880 data-nosnippet>880</a>            download::get_download_status,
-<a href=#881 id=881 data-nosnippet>881</a>            download::install_cookies_file,
-<a href=#882 id=882 data-nosnippet>882</a>            download::validate_cookies,
-<a href=#883 id=883 data-nosnippet>883</a>            locales::check_locales,
-<a href=#884 id=884 data-nosnippet>884</a>            locales::sync_locales,
-<a href=#885 id=885 data-nosnippet>885</a>            locales::apply_locale,
-<a href=#886 id=886 data-nosnippet>886</a>            locales::list_locales,
-<a href=#887 id=887 data-nosnippet>887</a>            updates::app_update_boot,
-<a href=#888 id=888 data-nosnippet>888</a>            updates::app_update_progress_state,
-<a href=#889 id=889 data-nosnippet>889</a>            updates::check_app_update,
-<a href=#890 id=890 data-nosnippet>890</a>            updates::install_app_update,
-<a href=#891 id=891 data-nosnippet>891</a>            updates::defer_app_update,
-<a href=#892 id=892 data-nosnippet>892</a>        ])
-<a href=#893 id=893 data-nosnippet>893</a>        .run(<span class="macro">tauri::generate_context!</span>())
-<a href=#894 id=894 data-nosnippet>894</a>        .expect(<span class="string">"error while running tauri application"</span>);
-<a href=#895 id=895 data-nosnippet>895</a>
-<a href=#896 id=896 data-nosnippet>896</a>    <span class="prelude-val">Ok</span>(())
-<a href=#897 id=897 data-nosnippet>897</a>}
-<a href=#898 id=898 data-nosnippet>898</a>
+<a href=#434 id=434 data-nosnippet>434</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(out) = std::process::Command::new(<span class="string">"powershell"</span>)
+<a href=#435 id=435 data-nosnippet>435</a>            .args([
+<a href=#436 id=436 data-nosnippet>436</a>                <span class="string">"-NoProfile"</span>,
+<a href=#437 id=437 data-nosnippet>437</a>                <span class="string">"-NonInteractive"</span>,
+<a href=#438 id=438 data-nosnippet>438</a>                <span class="string">"-Command"</span>,
+<a href=#439 id=439 data-nosnippet>439</a>                <span class="string">"(Get-CimInstance Win32_VideoController | Select-Object -First 1).Name"</span>,
+<a href=#440 id=440 data-nosnippet>440</a>            ])
+<a href=#441 id=441 data-nosnippet>441</a>            .creation_flags(CREATE_NO_WINDOW)
+<a href=#442 id=442 data-nosnippet>442</a>            .output()
+<a href=#443 id=443 data-nosnippet>443</a>        {
+<a href=#444 id=444 data-nosnippet>444</a>            <span class="kw">let </span>name = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout).trim().to_string();
+<a href=#445 id=445 data-nosnippet>445</a>            <span class="kw">if </span>!name.is_empty() {
+<a href=#446 id=446 data-nosnippet>446</a>                <span class="kw">return </span>name;
+<a href=#447 id=447 data-nosnippet>447</a>            }
+<a href=#448 id=448 data-nosnippet>448</a>        }
+<a href=#449 id=449 data-nosnippet>449</a>    }
+<a href=#450 id=450 data-nosnippet>450</a>    <span class="attr">#[cfg(target_os = <span class="string">"macos"</span>)]
+<a href=#451 id=451 data-nosnippet>451</a>    </span>{
+<a href=#452 id=452 data-nosnippet>452</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(out) = std::process::Command::new(<span class="string">"system_profiler"</span>)
+<a href=#453 id=453 data-nosnippet>453</a>            .args([<span class="string">"SPDisplaysDataType"</span>])
+<a href=#454 id=454 data-nosnippet>454</a>            .output()
+<a href=#455 id=455 data-nosnippet>455</a>        {
+<a href=#456 id=456 data-nosnippet>456</a>            <span class="kw">let </span>text = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout);
+<a href=#457 id=457 data-nosnippet>457</a>            <span class="kw">for </span>line <span class="kw">in </span>text.lines() {
+<a href=#458 id=458 data-nosnippet>458</a>                <span class="kw">let </span>trimmed = line.trim();
+<a href=#459 id=459 data-nosnippet>459</a>                <span class="kw">if </span>trimmed.starts_with(<span class="string">"Chipset Model:"</span>) {
+<a href=#460 id=460 data-nosnippet>460</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(name) = trimmed.strip_prefix(<span class="string">"Chipset Model:"</span>) {
+<a href=#461 id=461 data-nosnippet>461</a>                        <span class="kw">return </span>name.trim().to_string();
+<a href=#462 id=462 data-nosnippet>462</a>                    }
+<a href=#463 id=463 data-nosnippet>463</a>                }
+<a href=#464 id=464 data-nosnippet>464</a>            }
+<a href=#465 id=465 data-nosnippet>465</a>        }
+<a href=#466 id=466 data-nosnippet>466</a>    }
+<a href=#467 id=467 data-nosnippet>467</a>    <span class="attr">#[cfg(target_os = <span class="string">"linux"</span>)]
+<a href=#468 id=468 data-nosnippet>468</a>    </span>{
+<a href=#469 id=469 data-nosnippet>469</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>(out) = std::process::Command::new(<span class="string">"lspci"</span>).output() {
+<a href=#470 id=470 data-nosnippet>470</a>            <span class="kw">let </span>text = String::from_utf8_lossy(<span class="kw-2">&amp;</span>out.stdout);
+<a href=#471 id=471 data-nosnippet>471</a>            <span class="kw">for </span>line <span class="kw">in </span>text.lines() {
+<a href=#472 id=472 data-nosnippet>472</a>                <span class="kw">let </span>lower = line.to_lowercase();
+<a href=#473 id=473 data-nosnippet>473</a>                <span class="kw">if </span>lower.contains(<span class="string">"vga"</span>)
+<a href=#474 id=474 data-nosnippet>474</a>                    || lower.contains(<span class="string">"3d controller"</span>)
+<a href=#475 id=475 data-nosnippet>475</a>                    || lower.contains(<span class="string">"display"</span>)
+<a href=#476 id=476 data-nosnippet>476</a>                {
+<a href=#477 id=477 data-nosnippet>477</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(pos) = line.find(<span class="string">": "</span>) {
+<a href=#478 id=478 data-nosnippet>478</a>                        <span class="kw">return </span>line[pos + <span class="number">2</span>..].trim().to_string();
+<a href=#479 id=479 data-nosnippet>479</a>                    }
+<a href=#480 id=480 data-nosnippet>480</a>                }
+<a href=#481 id=481 data-nosnippet>481</a>            }
+<a href=#482 id=482 data-nosnippet>482</a>        }
+<a href=#483 id=483 data-nosnippet>483</a>    }
+<a href=#484 id=484 data-nosnippet>484</a>    <span class="string">"Unknown"</span>.to_string()
+<a href=#485 id=485 data-nosnippet>485</a>}
+<a href=#486 id=486 data-nosnippet>486</a>
+<a href=#487 id=487 data-nosnippet>487</a><span class="doccomment">/// Payload of the `stream-overlay-toggle` event broadcast to the windows.
+<a href=#488 id=488 data-nosnippet>488</a></span><span class="attr">#[derive(serde::Serialize, Clone)]
+<a href=#489 id=489 data-nosnippet>489</a></span><span class="kw">struct </span>StreamOverlayPayload {
+<a href=#490 id=490 data-nosnippet>490</a>    <span class="doccomment">/// Whether the streaming overlay should be shown.
+<a href=#491 id=491 data-nosnippet>491</a>    </span>active: bool,
+<a href=#492 id=492 data-nosnippet>492</a>}
+<a href=#493 id=493 data-nosnippet>493</a>
+<a href=#494 id=494 data-nosnippet>494</a><span class="attr">#[tauri::command]
+<a href=#495 id=495 data-nosnippet>495</a></span><span class="kw">async fn </span>set_stream_overlay(app: tauri::AppHandle, active: bool) -&gt; <span class="prelude-ty">Result</span>&lt;(), String&gt; {
+<a href=#496 id=496 data-nosnippet>496</a>    app.emit(<span class="string">"stream-overlay-toggle"</span>, StreamOverlayPayload { active })
+<a href=#497 id=497 data-nosnippet>497</a>        .map_err(|e| e.to_string())
+<a href=#498 id=498 data-nosnippet>498</a>}
+<a href=#499 id=499 data-nosnippet>499</a>
+<a href=#500 id=500 data-nosnippet>500</a><span class="doccomment">/// Entry point: configures the global thread pool, registers plugins,
+<a href=#501 id=501 data-nosnippet>501</a>/// protocols and managed state, builds the tray icon and the
+<a href=#502 id=502 data-nosnippet>502</a>/// close-confirmation flow, then hands the IPC command table to Tauri and
+<a href=#503 id=503 data-nosnippet>503</a>/// runs the event loop.
+<a href=#504 id=504 data-nosnippet>504</a></span><span class="kw">fn </span>main() -&gt; <span class="prelude-ty">Result</span>&lt;(), Box&lt;<span class="kw">dyn </span>std::error::Error&gt;&gt; {
+<a href=#505 id=505 data-nosnippet>505</a>    rayon::ThreadPoolBuilder::new()
+<a href=#506 id=506 data-nosnippet>506</a>        .num_threads(<span class="number">2</span>)
+<a href=#507 id=507 data-nosnippet>507</a>        .build_global()
+<a href=#508 id=508 data-nosnippet>508</a>        .ok();
+<a href=#509 id=509 data-nosnippet>509</a>
+<a href=#510 id=510 data-nosnippet>510</a>    tauri::Builder::default()
+<a href=#511 id=511 data-nosnippet>511</a>        .register_uri_scheme_protocol(<span class="string">"lumen-module"</span>, handle_module_request)
+<a href=#512 id=512 data-nosnippet>512</a>        .register_asynchronous_uri_scheme_protocol(<span class="string">"lumen"</span>, thumbnail::protocol::handle_lumen_request)
+<a href=#513 id=513 data-nosnippet>513</a>        .register_asynchronous_uri_scheme_protocol(
+<a href=#514 id=514 data-nosnippet>514</a>            <span class="string">"lumen-thumb"</span>,
+<a href=#515 id=515 data-nosnippet>515</a>            thumbnail::protocol::handle_lumen_request,
+<a href=#516 id=516 data-nosnippet>516</a>        )
+<a href=#517 id=517 data-nosnippet>517</a>        .plugin(tauri_plugin_os::init())
+<a href=#518 id=518 data-nosnippet>518</a>        .plugin(tauri_plugin_store::Builder::new().build())
+<a href=#519 id=519 data-nosnippet>519</a>        .plugin(tauri_plugin_sql::Builder::new().build())
+<a href=#520 id=520 data-nosnippet>520</a>        .manage(WindowState {
+<a href=#521 id=521 data-nosnippet>521</a>            positions: Mutex::new(HashMap::new()),
+<a href=#522 id=522 data-nosnippet>522</a>        })
+<a href=#523 id=523 data-nosnippet>523</a>        .manage(SurfaceStore {
+<a href=#524 id=524 data-nosnippet>524</a>            states: Mutex::new(HashMap::new()),
+<a href=#525 id=525 data-nosnippet>525</a>        })
+<a href=#526 id=526 data-nosnippet>526</a>        .manage(devices::default_device_state())
+<a href=#527 id=527 data-nosnippet>527</a>        .manage(module_runtime::SqliteConnectionCache::new())
+<a href=#528 id=528 data-nosnippet>528</a>        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+<a href=#529 id=529 data-nosnippet>529</a>            <span class="macro">println!</span>(<span class="string">"Single instance callback:"</span>);
+<a href=#530 id=530 data-nosnippet>530</a>            <span class="macro">println!</span>(<span class="string">"  args: {:?}"</span>, args);
+<a href=#531 id=531 data-nosnippet>531</a>            <span class="macro">println!</span>(<span class="string">"  cwd: {:?}"</span>, cwd);
+<a href=#532 id=532 data-nosnippet>532</a>
+<a href=#533 id=533 data-nosnippet>533</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = app.get_webview_window(<span class="string">"main"</span>) {
+<a href=#534 id=534 data-nosnippet>534</a>                <span class="kw">let _ </span>= window.set_focus();
+<a href=#535 id=535 data-nosnippet>535</a>                <span class="kw">let _ </span>= window.unminimize();
+<a href=#536 id=536 data-nosnippet>536</a>                <span class="kw">let _ </span>= window.show();
+<a href=#537 id=537 data-nosnippet>537</a>            }
+<a href=#538 id=538 data-nosnippet>538</a>
+<a href=#539 id=539 data-nosnippet>539</a>            <span class="kw">let _ </span>= app.emit(<span class="string">"single-instance"</span>, args);
+<a href=#540 id=540 data-nosnippet>540</a>        }))
+<a href=#541 id=541 data-nosnippet>541</a>        .plugin(tauri_plugin_shell::init())
+<a href=#542 id=542 data-nosnippet>542</a>        .plugin(tauri_plugin_fs::init())
+<a href=#543 id=543 data-nosnippet>543</a>        .plugin(
+<a href=#544 id=544 data-nosnippet>544</a>            tauri_plugin_window_state::Builder::new()
+<a href=#545 id=545 data-nosnippet>545</a>                <span class="comment">// The splash is a fixed-size, always-centered transient window;
+<a href=#546 id=546 data-nosnippet>546</a>                // restoring a previous position/size for it leaves it stranded
+<a href=#547 id=547 data-nosnippet>547</a>                // in a corner on monitors with a different size or DPI scale.
+<a href=#548 id=548 data-nosnippet>548</a>                </span>.with_denylist(<span class="kw-2">&amp;</span>[<span class="string">"splashscreen"</span>])
+<a href=#549 id=549 data-nosnippet>549</a>                .with_state_flags(
+<a href=#550 id=550 data-nosnippet>550</a>                    StateFlags::all()
+<a href=#551 id=551 data-nosnippet>551</a>                        &amp; !StateFlags::DECORATIONS
+<a href=#552 id=552 data-nosnippet>552</a>                        &amp; !StateFlags::VISIBLE
+<a href=#553 id=553 data-nosnippet>553</a>                        &amp; !StateFlags::MAXIMIZED,
+<a href=#554 id=554 data-nosnippet>554</a>                )
+<a href=#555 id=555 data-nosnippet>555</a>                .build(),
+<a href=#556 id=556 data-nosnippet>556</a>        )
+<a href=#557 id=557 data-nosnippet>557</a>        .plugin(tauri_plugin_log::Builder::new().build())
+<a href=#558 id=558 data-nosnippet>558</a>        .plugin(tauri_plugin_opener::init())
+<a href=#559 id=559 data-nosnippet>559</a>        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+<a href=#560 id=560 data-nosnippet>560</a>        .plugin(tauri_plugin_dialog::init())
+<a href=#561 id=561 data-nosnippet>561</a>        .plugin(tauri_plugin_deep_link::init())
+<a href=#562 id=562 data-nosnippet>562</a>        .plugin(tauri_plugin_websocket::init())
+<a href=#563 id=563 data-nosnippet>563</a>        .plugin(tauri_plugin_notification::init())
+<a href=#564 id=564 data-nosnippet>564</a>        .plugin(tauri_plugin_updater::Builder::new().build())
+<a href=#565 id=565 data-nosnippet>565</a>        .manage(updates::UpdateState::default())
+<a href=#566 id=566 data-nosnippet>566</a>        .setup(|app| {
+<a href=#567 id=567 data-nosnippet>567</a>            paths::init(app.handle()).expect(<span class="string">"failed to resolve app paths"</span>);
+<a href=#568 id=568 data-nosnippet>568</a>
+<a href=#569 id=569 data-nosnippet>569</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(splash) = app.get_webview_window(<span class="string">"splashscreen"</span>) {
+<a href=#570 id=570 data-nosnippet>570</a>                center_window_on_monitor(<span class="kw-2">&amp;</span>splash);
+<a href=#571 id=571 data-nosnippet>571</a>            }
+<a href=#572 id=572 data-nosnippet>572</a>
+<a href=#573 id=573 data-nosnippet>573</a>            <span class="kw">let </span>runtime = ModuleRuntime::init(app.handle())
+<a href=#574 id=574 data-nosnippet>574</a>                .expect(<span class="string">"failed to initialize module runtime"</span>);
+<a href=#575 id=575 data-nosnippet>575</a>            app.manage(runtime);
+<a href=#576 id=576 data-nosnippet>576</a>
+<a href=#577 id=577 data-nosnippet>577</a>            <span class="kw">let </span>app_handle = app.handle().clone();
+<a href=#578 id=578 data-nosnippet>578</a>            async_runtime::spawn(<span class="kw">async move </span>{
+<a href=#579 id=579 data-nosnippet>579</a>                start_dev_server(app_handle).<span class="kw">await</span>;
+<a href=#580 id=580 data-nosnippet>580</a>            });
+<a href=#581 id=581 data-nosnippet>581</a>
+<a href=#582 id=582 data-nosnippet>582</a>            devices::ensure_remote_access_ready(<span class="kw-2">&amp;</span>app.handle()).map_err(|e| e.to_string())<span class="question-mark">?</span>;
+<a href=#583 id=583 data-nosnippet>583</a>            <span class="kw">let </span>streaming_state = streaming::initialize_streaming_state(<span class="kw-2">&amp;</span>app.handle())<span class="question-mark">?</span>;
+<a href=#584 id=584 data-nosnippet>584</a>            app.manage(streaming_state);
+<a href=#585 id=585 data-nosnippet>585</a>            <span class="kw">let </span>chat_state = chat::initialize_chat_state()<span class="question-mark">?</span>;
+<a href=#586 id=586 data-nosnippet>586</a>            app.manage(chat_state.clone());
+<a href=#587 id=587 data-nosnippet>587</a>            <span class="kw">let </span>queue_store = queue::initialize_queue_store()<span class="question-mark">?</span>;
+<a href=#588 id=588 data-nosnippet>588</a>            app.manage(queue_store);
+<a href=#589 id=589 data-nosnippet>589</a>            <span class="kw">let </span>media_store = media::initialize_media_store()<span class="question-mark">?</span>;
+<a href=#590 id=590 data-nosnippet>590</a>            app.manage(media_store);
+<a href=#591 id=591 data-nosnippet>591</a>
+<a href=#592 id=592 data-nosnippet>592</a>            <span class="kw">let </span>resync_handle = app.handle().clone();
+<a href=#593 id=593 data-nosnippet>593</a>            tauri::async_runtime::spawn(<span class="kw">async move </span>{
+<a href=#594 id=594 data-nosnippet>594</a>                <span class="kw">for </span>media_type <span class="kw">in </span><span class="kw">crate</span>::paths::MEDIA_TYPES {
+<a href=#595 id=595 data-nosnippet>595</a>                    <span class="kw">let </span>store = resync_handle.state::&lt;media::MediaStore&gt;();
+<a href=#596 id=596 data-nosnippet>596</a>                    <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = media::resync_media_type(<span class="kw-2">&amp;</span>store, media_type).<span class="kw">await </span>{
+<a href=#597 id=597 data-nosnippet>597</a>                        <span class="macro">eprintln!</span>(<span class="string">"startup media resync failed for {media_type}: {e}"</span>);
+<a href=#598 id=598 data-nosnippet>598</a>                    }
+<a href=#599 id=599 data-nosnippet>599</a>                }
+<a href=#600 id=600 data-nosnippet>600</a>            });
+<a href=#601 id=601 data-nosnippet>601</a>            <span class="kw">let </span>download_state = download::initialize_download_state(<span class="kw-2">&amp;</span>app.handle())<span class="question-mark">?</span>;
+<a href=#602 id=602 data-nosnippet>602</a>            app.manage(download_state);
+<a href=#603 id=603 data-nosnippet>603</a>            <span class="kw">let </span>app_handle_for_deps = app.handle().clone();
+<a href=#604 id=604 data-nosnippet>604</a>            async_runtime::spawn(<span class="kw">async move </span>{
+<a href=#605 id=605 data-nosnippet>605</a>                <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = download::download_dependencies(app_handle_for_deps).<span class="kw">await </span>{
+<a href=#606 id=606 data-nosnippet>606</a>                    <span class="macro">eprintln!</span>(<span class="string">"[startup] Failed to download dependencies: {}"</span>, e);
+<a href=#607 id=607 data-nosnippet>607</a>                }
+<a href=#608 id=608 data-nosnippet>608</a>            });
+<a href=#609 id=609 data-nosnippet>609</a>
+<a href=#610 id=610 data-nosnippet>610</a>            <span class="kw">let </span>app_handle_clone = app.handle().clone();
+<a href=#611 id=611 data-nosnippet>611</a>            async_runtime::spawn(<span class="kw">async move </span>{
+<a href=#612 id=612 data-nosnippet>612</a>                <span class="kw">let </span>listener = <span class="kw">match </span>TcpListener::bind(<span class="string">"0.0.0.0:8080"</span>).<span class="kw">await </span>{
+<a href=#613 id=613 data-nosnippet>613</a>                    <span class="prelude-val">Ok</span>(l) =&gt; l,
+<a href=#614 id=614 data-nosnippet>614</a>                    <span class="prelude-val">Err</span>(e) =&gt; {
+<a href=#615 id=615 data-nosnippet>615</a>                        <span class="macro">eprintln!</span>(<span class="string">"[websocket] Failed to bind to port 8080: {e}"</span>);
+<a href=#616 id=616 data-nosnippet>616</a>                        <span class="kw">return</span>;
+<a href=#617 id=617 data-nosnippet>617</a>                    }
+<a href=#618 id=618 data-nosnippet>618</a>                };
+<a href=#619 id=619 data-nosnippet>619</a>                <span class="kw">while let </span><span class="prelude-val">Ok</span>((stream, <span class="kw">_</span>)) = listener.accept().<span class="kw">await </span>{
+<a href=#620 id=620 data-nosnippet>620</a>                    <span class="kw">let </span>peer = stream
+<a href=#621 id=621 data-nosnippet>621</a>                        .peer_addr()
+<a href=#622 id=622 data-nosnippet>622</a>                        .expect(<span class="string">"connected streams should have a peer address"</span>);
+<a href=#623 id=623 data-nosnippet>623</a>
+<a href=#624 id=624 data-nosnippet>624</a>                    async_runtime::spawn(websocket::accept_connection(
+<a href=#625 id=625 data-nosnippet>625</a>                        peer,
+<a href=#626 id=626 data-nosnippet>626</a>                        stream,
+<a href=#627 id=627 data-nosnippet>627</a>                        app_handle_clone.clone(),
+<a href=#628 id=628 data-nosnippet>628</a>                    ));
+<a href=#629 id=629 data-nosnippet>629</a>                }
+<a href=#630 id=630 data-nosnippet>630</a>            });
+<a href=#631 id=631 data-nosnippet>631</a>
+<a href=#632 id=632 data-nosnippet>632</a>            <span class="kw">let </span>show = MenuItemBuilder::with_id(<span class="string">"show"</span>, <span class="string">"Show Lumen"</span>).build(app)<span class="question-mark">?</span>;
+<a href=#633 id=633 data-nosnippet>633</a>            <span class="kw">let </span>quit = MenuItemBuilder::with_id(<span class="string">"quit"</span>, <span class="string">"Quit"</span>).build(app)<span class="question-mark">?</span>;
+<a href=#634 id=634 data-nosnippet>634</a>            <span class="kw">let </span>menu = MenuBuilder::new(app)
+<a href=#635 id=635 data-nosnippet>635</a>                .item(<span class="kw-2">&amp;</span>show)
+<a href=#636 id=636 data-nosnippet>636</a>                .separator()
+<a href=#637 id=637 data-nosnippet>637</a>                .item(<span class="kw-2">&amp;</span>quit)
+<a href=#638 id=638 data-nosnippet>638</a>                .build()<span class="question-mark">?</span>;
+<a href=#639 id=639 data-nosnippet>639</a>
+<a href=#640 id=640 data-nosnippet>640</a>            TrayIconBuilder::new()
+<a href=#641 id=641 data-nosnippet>641</a>                .icon(app.default_window_icon().unwrap().clone())
+<a href=#642 id=642 data-nosnippet>642</a>                .menu(<span class="kw-2">&amp;</span>menu)
+<a href=#643 id=643 data-nosnippet>643</a>                .tooltip(<span class="string">"Lumen"</span>)
+<a href=#644 id=644 data-nosnippet>644</a>                .on_menu_event(|app, event| <span class="kw">match </span>event.id.as_ref() {
+<a href=#645 id=645 data-nosnippet>645</a>                    <span class="string">"show" </span>=&gt; {
+<a href=#646 id=646 data-nosnippet>646</a>                        <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = app.get_webview_window(<span class="string">"main"</span>) {
+<a href=#647 id=647 data-nosnippet>647</a>                            <span class="kw">let _ </span>= window.show();
+<a href=#648 id=648 data-nosnippet>648</a>                            <span class="kw">let _ </span>= window.set_focus();
+<a href=#649 id=649 data-nosnippet>649</a>                        }
+<a href=#650 id=650 data-nosnippet>650</a>                    }
+<a href=#651 id=651 data-nosnippet>651</a>                    <span class="string">"quit" </span>=&gt; {
+<a href=#652 id=652 data-nosnippet>652</a>                        app.exit(<span class="number">0</span>);
+<a href=#653 id=653 data-nosnippet>653</a>                    }
+<a href=#654 id=654 data-nosnippet>654</a>                    <span class="kw">_ </span>=&gt; {}
+<a href=#655 id=655 data-nosnippet>655</a>                })
+<a href=#656 id=656 data-nosnippet>656</a>                .on_tray_icon_event(|tray, event| {
+<a href=#657 id=657 data-nosnippet>657</a>                    <span class="kw">if let </span>TrayIconEvent::Click {
+<a href=#658 id=658 data-nosnippet>658</a>                        button: MouseButton::Left,
+<a href=#659 id=659 data-nosnippet>659</a>                        button_state: MouseButtonState::Up,
+<a href=#660 id=660 data-nosnippet>660</a>                        ..
+<a href=#661 id=661 data-nosnippet>661</a>                    } = event
+<a href=#662 id=662 data-nosnippet>662</a>                    {
+<a href=#663 id=663 data-nosnippet>663</a>                        <span class="kw">let </span>app = tray.app_handle();
+<a href=#664 id=664 data-nosnippet>664</a>                        <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = app.get_webview_window(<span class="string">"main"</span>) {
+<a href=#665 id=665 data-nosnippet>665</a>                            <span class="kw">let _ </span>= window.show();
+<a href=#666 id=666 data-nosnippet>666</a>                            <span class="kw">let _ </span>= window.set_focus();
+<a href=#667 id=667 data-nosnippet>667</a>                        }
+<a href=#668 id=668 data-nosnippet>668</a>                    }
+<a href=#669 id=669 data-nosnippet>669</a>                })
+<a href=#670 id=670 data-nosnippet>670</a>                .build(app)<span class="question-mark">?</span>;
+<a href=#671 id=671 data-nosnippet>671</a>
+<a href=#672 id=672 data-nosnippet>672</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = app.get_webview_window(<span class="string">"main"</span>) {
+<a href=#673 id=673 data-nosnippet>673</a>                <span class="kw">let </span>app_handle = app.handle().clone();
+<a href=#674 id=674 data-nosnippet>674</a>                <span class="kw">let </span>window_clone = window.clone();
+<a href=#675 id=675 data-nosnippet>675</a>
+<a href=#676 id=676 data-nosnippet>676</a>                <span class="kw">let </span>locale = tauri_plugin_os::locale().unwrap_or_default();
+<a href=#677 id=677 data-nosnippet>677</a>                <span class="kw">let </span>is_portuguese = locale.starts_with(<span class="string">"pt"</span>);
+<a href=#678 id=678 data-nosnippet>678</a>
+<a href=#679 id=679 data-nosnippet>679</a>                window.on_window_event(<span class="kw">move </span>|event| {
+<a href=#680 id=680 data-nosnippet>680</a>                    <span class="kw">if let </span>tauri::WindowEvent::CloseRequested { api, .. } = event {
+<a href=#681 id=681 data-nosnippet>681</a>                        api.prevent_close();
+<a href=#682 id=682 data-nosnippet>682</a>
+<a href=#683 id=683 data-nosnippet>683</a>                        <span class="kw">let </span>(message, keep_btn, close_btn, cancel_btn) = <span class="kw">if </span>is_portuguese {
+<a href=#684 id=684 data-nosnippet>684</a>                            (
+<a href=#685 id=685 data-nosnippet>685</a>                                <span class="string">"Deseja manter o Lumen em segundo plano?"</span>,
+<a href=#686 id=686 data-nosnippet>686</a>                                <span class="string">"Manter em segundo plano"</span>,
+<a href=#687 id=687 data-nosnippet>687</a>                                <span class="string">"Fechar"</span>,
+<a href=#688 id=688 data-nosnippet>688</a>                                <span class="string">"Cancelar"</span>,
+<a href=#689 id=689 data-nosnippet>689</a>                            )
+<a href=#690 id=690 data-nosnippet>690</a>                        } <span class="kw">else </span>{
+<a href=#691 id=691 data-nosnippet>691</a>                            (
+<a href=#692 id=692 data-nosnippet>692</a>                                <span class="string">"Keep Lumen running in the background?"</span>,
+<a href=#693 id=693 data-nosnippet>693</a>                                <span class="string">"Keep in background"</span>,
+<a href=#694 id=694 data-nosnippet>694</a>                                <span class="string">"Close"</span>,
+<a href=#695 id=695 data-nosnippet>695</a>                                <span class="string">"Cancel"</span>,
+<a href=#696 id=696 data-nosnippet>696</a>                            )
+<a href=#697 id=697 data-nosnippet>697</a>                        };
+<a href=#698 id=698 data-nosnippet>698</a>
+<a href=#699 id=699 data-nosnippet>699</a>                        <span class="kw">let </span>keep_label = keep_btn.to_string();
+<a href=#700 id=700 data-nosnippet>700</a>                        <span class="kw">let </span>close_label = close_btn.to_string();
+<a href=#701 id=701 data-nosnippet>701</a>
+<a href=#702 id=702 data-nosnippet>702</a>                        <span class="kw">let </span>app = app_handle.clone();
+<a href=#703 id=703 data-nosnippet>703</a>                        <span class="kw">let </span>win = window_clone.clone();
+<a href=#704 id=704 data-nosnippet>704</a>
+<a href=#705 id=705 data-nosnippet>705</a>                        app_handle
+<a href=#706 id=706 data-nosnippet>706</a>                            .dialog()
+<a href=#707 id=707 data-nosnippet>707</a>                            .message(message)
+<a href=#708 id=708 data-nosnippet>708</a>                            .buttons(MessageDialogButtons::YesNoCancelCustom(
+<a href=#709 id=709 data-nosnippet>709</a>                                keep_btn.into(),
+<a href=#710 id=710 data-nosnippet>710</a>                                close_btn.into(),
+<a href=#711 id=711 data-nosnippet>711</a>                                cancel_btn.into(),
+<a href=#712 id=712 data-nosnippet>712</a>                            ))
+<a href=#713 id=713 data-nosnippet>713</a>                            .title(<span class="string">"Lumen"</span>)
+<a href=#714 id=714 data-nosnippet>714</a>                            .show_with_result(<span class="kw">move </span>|result| {
+<a href=#715 id=715 data-nosnippet>715</a>                                <span class="kw">use </span>tauri_plugin_dialog::MessageDialogResult <span class="kw">as </span>DialogResult;
+<a href=#716 id=716 data-nosnippet>716</a>
+<a href=#717 id=717 data-nosnippet>717</a>                                <span class="kw">match </span>result {
+<a href=#718 id=718 data-nosnippet>718</a>                                    DialogResult::Custom(clicked) <span class="kw">if </span>clicked == keep_label =&gt; {
+<a href=#719 id=719 data-nosnippet>719</a>                                        <span class="kw">let _ </span>= app.save_window_state(
+<a href=#720 id=720 data-nosnippet>720</a>                                            StateFlags::all()
+<a href=#721 id=721 data-nosnippet>721</a>                                                &amp; !StateFlags::DECORATIONS
+<a href=#722 id=722 data-nosnippet>722</a>                                                &amp; !StateFlags::VISIBLE,
+<a href=#723 id=723 data-nosnippet>723</a>                                        );
+<a href=#724 id=724 data-nosnippet>724</a>                                        <span class="kw">let _ </span>= win.hide();
+<a href=#725 id=725 data-nosnippet>725</a>                                    }
+<a href=#726 id=726 data-nosnippet>726</a>                                    DialogResult::Custom(clicked) <span class="kw">if </span>clicked == close_label =&gt; {
+<a href=#727 id=727 data-nosnippet>727</a>                                        app.exit(<span class="number">0</span>);
+<a href=#728 id=728 data-nosnippet>728</a>                                    }
+<a href=#729 id=729 data-nosnippet>729</a>                                    <span class="kw">_ </span>=&gt; {}
+<a href=#730 id=730 data-nosnippet>730</a>                                }
+<a href=#731 id=731 data-nosnippet>731</a>                            });
+<a href=#732 id=732 data-nosnippet>732</a>                    }
+<a href=#733 id=733 data-nosnippet>733</a>                });
+<a href=#734 id=734 data-nosnippet>734</a>            }
+<a href=#735 id=735 data-nosnippet>735</a>
+<a href=#736 id=736 data-nosnippet>736</a>            <span class="prelude-val">Ok</span>(())
+<a href=#737 id=737 data-nosnippet>737</a>        })
+<a href=#738 id=738 data-nosnippet>738</a>        .invoke_handler(<span class="macro">tauri::generate_handler!</span>[
+<a href=#739 id=739 data-nosnippet>739</a>            close_splashscreen,
+<a href=#740 id=740 data-nosnippet>740</a>            get_exe_dir,
+<a href=#741 id=741 data-nosnippet>741</a>            paths::get_app_paths,
+<a href=#742 id=742 data-nosnippet>742</a>            paths::set_media_folder,
+<a href=#743 id=743 data-nosnippet>743</a>            paths::restart_app,
+<a href=#744 id=744 data-nosnippet>744</a>            open_folder,
+<a href=#745 id=745 data-nosnippet>745</a>            create_window,
+<a href=#746 id=746 data-nosnippet>746</a>            create_overlay_window,
+<a href=#747 id=747 data-nosnippet>747</a>            create_surface_window,
+<a href=#748 id=748 data-nosnippet>748</a>            set_surface_state,
+<a href=#749 id=749 data-nosnippet>749</a>            get_surface_state,
+<a href=#750 id=750 data-nosnippet>750</a>            save_window_position,
+<a href=#751 id=751 data-nosnippet>751</a>            get_system_fonts,
+<a href=#752 id=752 data-nosnippet>752</a>            get_system_info,
+<a href=#753 id=753 data-nosnippet>753</a>            filescan::scan_media_files,
+<a href=#754 id=754 data-nosnippet>754</a>            devices::get_local_ip,
+<a href=#755 id=755 data-nosnippet>755</a>            devices::gen_reg_token,
+<a href=#756 id=756 data-nosnippet>756</a>            devices::get_devices,
+<a href=#757 id=757 data-nosnippet>757</a>            devices::get_remote_access_settings,
+<a href=#758 id=758 data-nosnippet>758</a>            devices::update_remote_access_settings,
+<a href=#759 id=759 data-nosnippet>759</a>            devices::toggle_device,
+<a href=#760 id=760 data-nosnippet>760</a>            devices::update_device_permissions,
+<a href=#761 id=761 data-nosnippet>761</a>            devices::remove_device,
+<a href=#762 id=762 data-nosnippet>762</a>            devices::broadcast_remote_event,
+<a href=#763 id=763 data-nosnippet>763</a>            streaming::manager::get_streaming_config,
+<a href=#764 id=764 data-nosnippet>764</a>            streaming::manager::update_streaming_config,
+<a href=#765 id=765 data-nosnippet>765</a>            streaming::manager::get_streaming_status,
+<a href=#766 id=766 data-nosnippet>766</a>            streaming::manager::set_stream_content_protected,
+<a href=#767 id=767 data-nosnippet>767</a>            streaming::manager::set_stream_master_volume,
+<a href=#768 id=768 data-nosnippet>768</a>            streaming::manager::set_stream_device_volume,
+<a href=#769 id=769 data-nosnippet>769</a>            streaming::manager::set_mobile_preview_device,
+<a href=#770 id=770 data-nosnippet>770</a>            streaming::manager::push_stream_slide,
+<a href=#771 id=771 data-nosnippet>771</a>            streaming::manager::push_stream_blank,
+<a href=#772 id=772 data-nosnippet>772</a>            chat::send_chat_message,
+<a href=#773 id=773 data-nosnippet>773</a>            chat::send_chat_file,
+<a href=#774 id=774 data-nosnippet>774</a>            chat::get_chat_messages,
+<a href=#775 id=775 data-nosnippet>775</a>            chat::get_chat_config,
+<a href=#776 id=776 data-nosnippet>776</a>            chat::set_chat_config,
+<a href=#777 id=777 data-nosnippet>777</a>            chat::clear_chat_history,
+<a href=#778 id=778 data-nosnippet>778</a>            chat::send_chat_reaction,
+<a href=#779 id=779 data-nosnippet>779</a>            chat::send_chat_typing,
+<a href=#780 id=780 data-nosnippet>780</a>            chat::delete_chat_message,
+<a href=#781 id=781 data-nosnippet>781</a>            set_stream_overlay,
+<a href=#782 id=782 data-nosnippet>782</a>            thumbnail::get_thumbnail,
+<a href=#783 id=783 data-nosnippet>783</a>            thumbnail::get_remote_thumbnail,
+<a href=#784 id=784 data-nosnippet>784</a>            url_media::resolve_youtube,
+<a href=#785 id=785 data-nosnippet>785</a>            module_runtime::module_list_installed,
+<a href=#786 id=786 data-nosnippet>786</a>            module_runtime::module_install,
+<a href=#787 id=787 data-nosnippet>787</a>            module_runtime::module_get,
+<a href=#788 id=788 data-nosnippet>788</a>            module_runtime::module_enable,
+<a href=#789 id=789 data-nosnippet>789</a>            module_runtime::module_disable,
+<a href=#790 id=790 data-nosnippet>790</a>            module_runtime::module_uninstall,
+<a href=#791 id=791 data-nosnippet>791</a>            module_runtime::module_data_json_load,
+<a href=#792 id=792 data-nosnippet>792</a>            module_runtime::module_data_json_save,
+<a href=#793 id=793 data-nosnippet>793</a>            module_runtime::module_data_json_set,
+<a href=#794 id=794 data-nosnippet>794</a>            module_runtime::module_data_json_delete,
+<a href=#795 id=795 data-nosnippet>795</a>            module_runtime::module_fs_read,
+<a href=#796 id=796 data-nosnippet>796</a>            module_runtime::module_fs_write,
+<a href=#797 id=797 data-nosnippet>797</a>            module_runtime::module_fs_exists,
+<a href=#798 id=798 data-nosnippet>798</a>            module_runtime::module_fs_list,
+<a href=#799 id=799 data-nosnippet>799</a>            module_runtime::module_fs_remove,
+<a href=#800 id=800 data-nosnippet>800</a>            module_runtime::module_data_sqlite_open,
+<a href=#801 id=801 data-nosnippet>801</a>            module_runtime::module_data_sqlite_exec,
+<a href=#802 id=802 data-nosnippet>802</a>            module_runtime::module_data_sqlite_query,
+<a href=#803 id=803 data-nosnippet>803</a>            module_runtime::module_data_sqlite_migrate,
+<a href=#804 id=804 data-nosnippet>804</a>            module_runtime::module_data_sqlite_close,
+<a href=#805 id=805 data-nosnippet>805</a>            module_runtime::net::module_net_request,
+<a href=#806 id=806 data-nosnippet>806</a>            module_runtime::store::store_fetch_catalog,
+<a href=#807 id=807 data-nosnippet>807</a>            module_runtime::store::store_get_release,
+<a href=#808 id=808 data-nosnippet>808</a>            module_runtime::store::store_get_readme,
+<a href=#809 id=809 data-nosnippet>809</a>            module_runtime::store::store_get_manifest,
+<a href=#810 id=810 data-nosnippet>810</a>            module_runtime::store::store_download_module,
+<a href=#811 id=811 data-nosnippet>811</a>            module_runtime::store::store_install,
+<a href=#812 id=812 data-nosnippet>812</a>            module_runtime::store::store_update_installed,
+<a href=#813 id=813 data-nosnippet>813</a>            module_runtime::themes::module_theme_add,
+<a href=#814 id=814 data-nosnippet>814</a>            presentation::extract_presentation_metadata,
+<a href=#815 id=815 data-nosnippet>815</a>            queue::queue_load,
+<a href=#816 id=816 data-nosnippet>816</a>            queue::queue_load_rows,
+<a href=#817 id=817 data-nosnippet>817</a>            queue::queue_load_trigger_entries,
+<a href=#818 id=818 data-nosnippet>818</a>            queue::queue_add_trigger_entry,
+<a href=#819 id=819 data-nosnippet>819</a>            queue::queue_remove_trigger_entry,
+<a href=#820 id=820 data-nosnippet>820</a>            queue::queue_toggle_trigger_played,
+<a href=#821 id=821 data-nosnippet>821</a>            queue::queue_exists,
+<a href=#822 id=822 data-nosnippet>822</a>            queue::queue_add_to_queue,
+<a href=#823 id=823 data-nosnippet>823</a>            queue::queue_play_next,
+<a href=#824 id=824 data-nosnippet>824</a>            queue::queue_add_url_to_queue,
+<a href=#825 id=825 data-nosnippet>825</a>            queue::queue_add_playlist_url_to_queue,
+<a href=#826 id=826 data-nosnippet>826</a>            queue::queue_remove,
+<a href=#827 id=827 data-nosnippet>827</a>            queue::queue_mark_played,
+<a href=#828 id=828 data-nosnippet>828</a>            queue::queue_toggle_played,
+<a href=#829 id=829 data-nosnippet>829</a>            queue::queue_shift,
+<a href=#830 id=830 data-nosnippet>830</a>            queue::queue_clear,
+<a href=#831 id=831 data-nosnippet>831</a>            queue::queue_reorder,
+<a href=#832 id=832 data-nosnippet>832</a>            queue::queue_update_all_positions,
+<a href=#833 id=833 data-nosnippet>833</a>            queue::queue_shuffle,
+<a href=#834 id=834 data-nosnippet>834</a>            queue::queue_update_metadata,
+<a href=#835 id=835 data-nosnippet>835</a>            media::media_initialize,
+<a href=#836 id=836 data-nosnippet>836</a>            media::media_sync_type,
+<a href=#837 id=837 data-nosnippet>837</a>            media::media_list,
+<a href=#838 id=838 data-nosnippet>838</a>            media::media_list_folder,
+<a href=#839 id=839 data-nosnippet>839</a>            media::media_search_files,
+<a href=#840 id=840 data-nosnippet>840</a>            media::media_insert,
+<a href=#841 id=841 data-nosnippet>841</a>            media::media_insert_url,
+<a href=#842 id=842 data-nosnippet>842</a>            media::media_insert_playlist,
+<a href=#843 id=843 data-nosnippet>843</a>            media::media_search,
+<a href=#844 id=844 data-nosnippet>844</a>            media::media_search_multi,
+<a href=#845 id=845 data-nosnippet>845</a>            media::media_upload_files,
+<a href=#846 id=846 data-nosnippet>846</a>            media::media_list_by_type,
+<a href=#847 id=847 data-nosnippet>847</a>            media::media_get_by_id,
+<a href=#848 id=848 data-nosnippet>848</a>            media::media_get_by_path,
+<a href=#849 id=849 data-nosnippet>849</a>            media::media_get_file_info_by_path,
+<a href=#850 id=850 data-nosnippet>850</a>            media::media_get_file_info_by_id,
+<a href=#851 id=851 data-nosnippet>851</a>            media::media_get_file_info_by_original_url,
+<a href=#852 id=852 data-nosnippet>852</a>            media::media_delete,
+<a href=#853 id=853 data-nosnippet>853</a>            media::media_delete_folder,
+<a href=#854 id=854 data-nosnippet>854</a>            media::media_create_folder,
+<a href=#855 id=855 data-nosnippet>855</a>            media::media_rename_folder,
+<a href=#856 id=856 data-nosnippet>856</a>            media::media_move_file,
+<a href=#857 id=857 data-nosnippet>857</a>            media::media_update_file_folder,
+<a href=#858 id=858 data-nosnippet>858</a>            media::media_update_download_status,
+<a href=#859 id=859 data-nosnippet>859</a>            media::media_sync_themes,
+<a href=#860 id=860 data-nosnippet>860</a>            media::media_list_themes,
+<a href=#861 id=861 data-nosnippet>861</a>            media::media_insert_theme,
+<a href=#862 id=862 data-nosnippet>862</a>            media::media_delete_theme,
+<a href=#863 id=863 data-nosnippet>863</a>            metadata::extract_metadata,
+<a href=#864 id=864 data-nosnippet>864</a>            lyrics::lyric_parse,
+<a href=#865 id=865 data-nosnippet>865</a>            lyrics::lyric_serialize,
+<a href=#866 id=866 data-nosnippet>866</a>            lyrics::lyric_build_search_content,
+<a href=#867 id=867 data-nosnippet>867</a>            background_presets::bg_preset_list,
+<a href=#868 id=868 data-nosnippet>868</a>            background_presets::bg_preset_save,
+<a href=#869 id=869 data-nosnippet>869</a>            background_presets::bg_preset_delete,
+<a href=#870 id=870 data-nosnippet>870</a>            profiles::profile_list,
+<a href=#871 id=871 data-nosnippet>871</a>            profiles::profile_save,
+<a href=#872 id=872 data-nosnippet>872</a>            profiles::profile_delete,
+<a href=#873 id=873 data-nosnippet>873</a>            download::check_dependencies,
+<a href=#874 id=874 data-nosnippet>874</a>            download::download_dependencies,
+<a href=#875 id=875 data-nosnippet>875</a>            download::list_dependencies,
+<a href=#876 id=876 data-nosnippet>876</a>            download::download_video,
+<a href=#877 id=877 data-nosnippet>877</a>            download::cancel_download,
+<a href=#878 id=878 data-nosnippet>878</a>            download::get_download_status,
+<a href=#879 id=879 data-nosnippet>879</a>            download::install_cookies_file,
+<a href=#880 id=880 data-nosnippet>880</a>            download::validate_cookies,
+<a href=#881 id=881 data-nosnippet>881</a>            locales::check_locales,
+<a href=#882 id=882 data-nosnippet>882</a>            locales::sync_locales,
+<a href=#883 id=883 data-nosnippet>883</a>            locales::apply_locale,
+<a href=#884 id=884 data-nosnippet>884</a>            locales::list_locales,
+<a href=#885 id=885 data-nosnippet>885</a>            updates::app_update_boot,
+<a href=#886 id=886 data-nosnippet>886</a>            updates::app_update_progress_state,
+<a href=#887 id=887 data-nosnippet>887</a>            updates::check_app_update,
+<a href=#888 id=888 data-nosnippet>888</a>            updates::install_app_update,
+<a href=#889 id=889 data-nosnippet>889</a>            updates::defer_app_update,
+<a href=#890 id=890 data-nosnippet>890</a>        ])
+<a href=#891 id=891 data-nosnippet>891</a>        .run(<span class="macro">tauri::generate_context!</span>())
+<a href=#892 id=892 data-nosnippet>892</a>        .expect(<span class="string">"error while running tauri application"</span>);
+<a href=#893 id=893 data-nosnippet>893</a>
+<a href=#894 id=894 data-nosnippet>894</a>    <span class="prelude-val">Ok</span>(())
+<a href=#895 id=895 data-nosnippet>895</a>}
+<a href=#896 id=896 data-nosnippet>896</a>
 </code></pre></div></section></main></body></html>
